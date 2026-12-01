@@ -58,6 +58,23 @@
   .mehr a { font-family: "Instrument Serif", serif; font-style: italic; font-weight: 400; font-size: clamp(28px, 3vw, 46px); line-height: 1.05; text-decoration: none; display: block; }
   .mehr a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 
+  /* ---------- Alle Arbeiten: kleinere Kacheln, Reihenfolge wie auf seiner Seite ---------- */
+  .alle { padding: clamp(110px, 14vw, 200px) var(--rand) 0; }
+  .alle-kopf { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; margin-bottom: clamp(30px, 4vw, 56px); }
+  .alle-kopf h2 { font-family: "Instrument Serif", serif; font-weight: 400; font-size: clamp(44px, 6.4vw, 104px); line-height: .95; letter-spacing: -.01em; }
+  .alle-kopf h2 em { color: var(--leise); }
+  .alle-kopf p { color: var(--leise); }
+  .alle-spalten { display: grid; grid-template-columns: repeat(var(--sp, 4), minmax(0, 1fr)); gap: var(--abstand); align-items: start; }
+  .alle-spalte { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(22px, 2.6vw, 40px); }
+  .alle-spalte:nth-child(even) { margin-top: clamp(30px, 5vw, 80px); }
+  .kachel { cursor: zoom-in; }
+  .kachel img { width: 100%; height: auto; display: block; background: #d8d3c7; }
+  .kachel figcaption { display: flex; gap: 10px; margin-top: 8px; }
+  .kachel figcaption span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kachel figcaption i { font-style: normal; color: var(--leise); margin-left: auto; }
+  .alle-mehr { display: block; margin: clamp(46px, 6vw, 80px) auto 0; background: none; color: var(--tinte); border: 1px solid currentColor; border-radius: 99px; padding: 14px 26px; cursor: pointer; transition: background .3s, color .3s; }
+  .alle-mehr:hover { background: var(--tinte); color: var(--grund); }
+
   /* ---------- Textteile ---------- */
   section.text { padding: clamp(110px, 14vw, 210px) var(--rand) 0; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--abstand); }
   .etikett { grid-column: 1 / span 2; padding-top: 10px; }
@@ -88,7 +105,7 @@
   .pz-bild img { width: min(100%, calc(88vh * var(--r, 10))); height: auto; display: block; }
   .pz-weitere { grid-column: 6 / span 7; display: grid; grid-template-columns: 1fr 1fr; gap: var(--abstand); align-items: start; }
   .pz-weitere .pz-spalte:nth-child(2) { margin-top: 90px; }
-  .pz-spalte { display: grid; gap: var(--abstand); align-content: start; }
+  .pz-spalte { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--abstand); align-content: start; }
   .pz-spalte img { width: 100%; height: auto; display: block; }
   .pz-leer { display: grid; place-items: center; font: 500 12px "Instrument Sans", sans-serif; letter-spacing: .08em; color: #B4462A; text-transform: uppercase; }
 
@@ -159,6 +176,7 @@
 
 <script src="daten.js"></script>
 <script src="projekt-ansicht.js"></script>
+<script src="bewegung.js"></script>
 <script>
   // Reihenfolge (Index in AUSWAHL) und Platz jedes Bildes:
   // c = Startspalte, s = Breite in Spalten, o = Versatz nach unten in px  (Handy: mc/ms/mo bei 6 Spalten)
@@ -197,7 +215,40 @@
     fig.addEventListener('keydown', e => { if (e.key === 'Enter') oeffneProjekt(p); });
     raster.appendChild(fig);
   });
-  raster.insertAdjacentHTML('beforeend', `<div class="mehr"><p class="mono" style="color:var(--leise);margin-bottom:10px">Und 435 weitere Serien</p><a href="#">Alle Arbeiten ansehen →</a></div>`);
+  const rest = ALLE.slice(AUSWAHL.length);
+  raster.insertAdjacentHTML('beforeend', `<div class="mehr"><p class="mono" style="color:var(--leise);margin-bottom:10px">Und ${rest.length} weitere Serien</p><a href="#alle">Alle Arbeiten ansehen ↓</a></div>`);
+
+  // Alle weiteren Arbeiten: Kacheln in Spalten, jede in die gerade kürzeste — so bleibt „neueste zuerst"
+  // von links nach rechts erhalten. Portionsweise per Knopf, damit man noch zu Über/Kontakt kommt.
+  raster.insertAdjacentHTML('afterend', `<section class="alle" id="alle">
+      <header class="alle-kopf"><h2>Alle <em>Arbeiten</em></h2><p class="mono">${ALLE.length} Serien · neueste zuerst</p></header>
+      <div class="alle-spalten"></div>
+      <button class="alle-mehr mono" type="button"></button></section>`);
+  const SPALTEN = innerWidth < 760 ? 2 : innerWidth < 1100 ? 3 : 4, PORTION = 32;
+  const spaltenBox = document.querySelector('.alle-spalten'), mehrKnopf = document.querySelector('.alle-mehr');
+  spaltenBox.style.setProperty('--sp', SPALTEN);
+  const spalten = Array.from({ length: SPALTEN }, () => spaltenBox.appendChild(Object.assign(document.createElement('div'), { className: 'alle-spalte' })));
+  const hoehen = spalten.map((_, k) => (k % 2) * 0.1);   // gerade Spalten sitzen etwas tiefer (siehe CSS)
+  let gezeigt = 0;
+  function weitereLaden() {
+    rest.slice(gezeigt, gezeigt + PORTION).forEach(p => {
+      const k = hoehen.indexOf(Math.min(...hoehen));
+      const fig = document.createElement('figure');
+      fig.className = 'kachel'; fig.tabIndex = 0;
+      fig.innerHTML = `<img src="${p.mid}" alt="${p.t}" loading="lazy" style="aspect-ratio:${p.r}">
+        <figcaption class="mono"><span>${p.t}</span><i>${p.jahr}</i></figcaption>`;
+      fig.addEventListener('click', () => oeffneProjekt(p));
+      fig.addEventListener('keydown', e => { if (e.key === 'Enter') oeffneProjekt(p); });
+      spalten[k].appendChild(fig);
+      hoehen[k] += 1 / p.r + 0.15;
+    });
+    gezeigt = Math.min(gezeigt + PORTION, rest.length);
+    const uebrig = rest.length - gezeigt;
+    mehrKnopf.textContent = `Weitere ${Math.min(PORTION, uebrig)} laden · noch ${uebrig}`;
+    mehrKnopf.hidden = uebrig === 0;
+  }
+  mehrKnopf.addEventListener('click', weitereLaden);
+  weitereLaden();
 
   // Kleine Leiste erscheint, sobald der große Name weggescrollt ist
   const leiste = document.getElementById('leiste');

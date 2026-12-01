@@ -74,6 +74,8 @@
   .vorschau { position: fixed; z-index: 30; width: 300px; pointer-events: none; opacity: 0; transition: opacity .2s; }
   .vorschau img { width: 100%; height: auto; display: block; }
   .index-fuss { display: flex; justify-content: space-between; padding: 26px 0; color: var(--leise); }
+  .index-fuss button { background: none; border: 0; padding: 0; color: var(--papier); cursor: pointer; font: inherit; letter-spacing: inherit; text-transform: inherit; text-decoration: underline; text-underline-offset: 4px; }
+  #liste li[hidden] { display: none; }
 
   /* ---------- Über / Kunden / Kontakt ---------- */
   .spalten { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--abstand); padding: 60px var(--rand) 0; }
@@ -105,7 +107,7 @@
   .pz-bild img { width: min(100%, calc(88vh * var(--r, 10))); height: auto; display: block; margin: 0 auto; }
   .pz-weitere { display: grid; grid-template-columns: 5fr 4fr; gap: var(--abstand); align-items: start; }
   .pz-weitere .pz-spalte:nth-child(2) { margin-top: 120px; }
-  .pz-spalte { display: grid; gap: var(--abstand); align-content: start; }
+  .pz-spalte { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--abstand); align-content: start; }
   .pz-spalte img { width: 100%; height: auto; display: block; }
   .pz-leer { display: grid; place-items: center; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--akzent); }
 
@@ -151,7 +153,7 @@
 <div class="kapitel rechts" id="index"><h2 class="serif">Index</h2><span class="klein" id="index-zahl"></span></div>
 <section class="index">
   <ol id="liste"></ol>
-  <div class="index-fuss klein"><span>Die 70 neuesten von 453 Serien</span><a href="#">Alle laden ↓</a></div>
+  <div class="index-fuss klein"><span id="index-fuss-text"></span><button type="button" id="index-alle" class="klein">Alle zeigen ↓</button></div>
 </section>
 <div class="vorschau" id="vorschau"><img alt=""></div>
 
@@ -191,6 +193,7 @@
 
 <script src="daten.js"></script>
 <script src="projekt-ansicht.js"></script>
+<script src="bewegung.js"></script>
 <script>
   // Aufmacher
   const auf = AUSWAHL[0];
@@ -235,7 +238,9 @@
 
   // Index aller Serien mit Vorschaubild, das der Maus folgt
   const liste = document.getElementById('liste');
-  document.getElementById('index-zahl').textContent = '453 Serien';
+  document.getElementById('index-zahl').textContent = ALLE.length + ' Serien';
+  document.getElementById('index-fuss-text').textContent = `${ALLE.length} Serien · neueste zuerst`;
+  const INDEX_START = 60;
   ALLE.forEach((p, n) => {
     const li = document.createElement('li');
     li.innerHTML = `<a href="#"><span class="i-nr klein">${String(n + 1).padStart(3, '0')}</span><span class="i-t">${p.t}</span><span class="i-j">${p.jahr}</span></a>`;
@@ -243,8 +248,12 @@
     a.onclick = e => { e.preventDefault(); oeffneProjekt(p); };
     a.onmouseenter = () => { if (!p.mid) return; vorschauBild.src = p.mid; vorschau.style.opacity = 1; };
     a.onmouseleave = () => { vorschau.style.opacity = 0; };
+    if (n >= INDEX_START) li.hidden = true;   // erst 60 zeigen, sonst ist die Seite 25.000 px lang
     liste.appendChild(li);
   });
+  const alleKnopf = document.getElementById('index-alle');
+  alleKnopf.textContent = `Alle ${ALLE.length} Serien zeigen ↓`;
+  alleKnopf.onclick = () => { liste.querySelectorAll('li[hidden]').forEach(li => li.hidden = false); alleKnopf.remove(); };
   const vorschau = document.getElementById('vorschau'), vorschauBild = vorschau.querySelector('img');
   addEventListener('mousemove', e => {
     const x = Math.min(e.clientX + 30, innerWidth - 320), y = Math.min(e.clientY - 80, innerHeight - 420);
