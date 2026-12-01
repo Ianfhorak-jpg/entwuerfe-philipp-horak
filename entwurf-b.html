@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entwurf B · Philipp Horak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --grund: #161513;      /* warmes Fast-Schwarz: Rot, Blau und Dämmerung leuchten darauf */
+    --papier: #EDE8DD;
+    --leise: #9A9387;
+    --linie: rgba(237,232,221,.16);
+    --akzent: #E0643C;
+    --rand: clamp(16px, 4vw, 60px);
+    --abstand: clamp(14px, 2vw, 28px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--grund); color: var(--papier); font-family: "Instrument Sans", sans-serif; font-size: 15px; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .klein { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 500; }
+  .serif { font-family: "Instrument Serif", serif; font-weight: 400; }
+
+  /* ---------- Kopf ---------- */
+  .oben { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; padding: 16px var(--rand);
+          background: color-mix(in srgb, var(--grund) 92%, transparent); backdrop-filter: blur(10px); }
+  .oben .name { text-decoration: none; }
+  nav { display: flex; gap: clamp(14px, 2.4vw, 32px); }
+  nav a { text-decoration: none; color: var(--leise); transition: color .2s; }
+  nav a:hover { color: var(--papier); }
+
+  .titel { padding: clamp(40px, 7vw, 110px) var(--rand) 0; font-size: clamp(58px, 11.5vw, 196px); line-height: .9; letter-spacing: -.02em; }
+  .titel em { display: block; padding-left: 2.2em; color: var(--leise); }
+
+  .eroeffnung { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--abstand); padding: clamp(40px, 6vw, 90px) var(--rand) 0; align-items: end; }
+  .eroeffnung figure { grid-column: 4 / span 9; cursor: zoom-in; }
+  .eroeffnung img { width: 100%; height: auto; display: block; }
+  .eroeffnung .legende { grid-column: 1 / span 3; padding-bottom: 6px; color: var(--leise); line-height: 1.6; }
+  .eroeffnung .legende strong { color: var(--papier); font-weight: 500; }
+  .eroeffnung .legende a { display: inline-block; margin-top: 22px; color: var(--papier); text-underline-offset: 4px; }
+
+  /* ---------- Ausgewählte Arbeiten: Zickzack mit wechselnden Größen ---------- */
+  /* Kapitelköpfe wechseln die Seite: links, eingerückt, rechts — kein Standard-Linienmuster */
+  .kapitel { display: flex; align-items: baseline; gap: 22px; padding: clamp(100px, 11vw, 170px) var(--rand) 34px; }
+  .kapitel h2 { font-size: clamp(44px, 6.4vw, 104px); line-height: .95; font-style: italic; }
+  .kapitel .klein { color: var(--leise); }
+  .kapitel.mitte { padding-left: calc(var(--rand) + 25%); }
+  .kapitel.rechts { justify-content: flex-end; text-align: right; }
+
+  .auswahl { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--abstand); row-gap: clamp(40px, 5.5vw, 88px); padding: 40px var(--rand) 0; align-items: start; }
+  .werk { grid-column: var(--c) / span var(--s); margin-top: calc(var(--o, 0) * 1px); cursor: zoom-in; }
+  .werk img { display: block; width: 100%; height: auto; background: #24221f; transition: opacity .4s; }
+  .werk figcaption { display: flex; align-items: baseline; gap: 14px; margin-top: 12px; }
+  .werk .nr { font-family: "Instrument Serif", serif; font-style: italic; font-size: 20px; color: var(--leise); }
+  .werk .wt { font-size: 13px; letter-spacing: .04em; }
+  .werk .wj { margin-left: auto; color: var(--leise); font-size: 12px; }
+  .auswahl:hover .werk img { opacity: .72; }
+  .auswahl .werk:hover img { opacity: 1; }
+
+  /* ---------- Index aller Serien ---------- */
+  .index { padding: 0 var(--rand); }
+  .index ol { list-style: none; }
+  .index li a { display: grid; grid-template-columns: 70px 1fr auto; align-items: baseline; gap: 20px; padding: 12px 0; border-bottom: 1px solid var(--linie);
+                text-decoration: none; transition: padding .25s, color .25s; }
+  .index li a:hover { padding-left: 18px; color: var(--akzent); }
+  .index .i-nr { color: var(--leise); font-size: 12px; }
+  .index .i-t { font-family: "Instrument Serif", serif; font-size: clamp(24px, 2.8vw, 40px); line-height: 1.05; }
+  .index .i-j { color: var(--leise); font-size: 12px; }
+  .vorschau { position: fixed; z-index: 30; width: 300px; pointer-events: none; opacity: 0; transition: opacity .2s; }
+  .vorschau img { width: 100%; height: auto; display: block; }
+  .index-fuss { display: flex; justify-content: space-between; padding: 26px 0; color: var(--leise); }
+
+  /* ---------- Über / Kunden / Kontakt ---------- */
+  .spalten { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--abstand); padding: 60px var(--rand) 0; }
+  .ueber-text { grid-column: 2 / span 7; font-family: "Instrument Serif", serif; font-size: clamp(26px, 3vw, 46px); line-height: 1.15; padding: 6px; }
+  .ueber-bild { grid-column: 10 / span 3; aspect-ratio: .78; display: grid; place-items: center; margin-top: 90px; }
+  .kunden { grid-column: 2 / span 11; columns: 4 180px; column-gap: var(--abstand); line-height: 2; color: var(--leise); }
+  .kunden span { display: block; color: var(--papier); }
+  .kontakt { grid-column: 2 / span 11; }
+  .kontakt .mail { font-family: "Instrument Serif", serif; font-style: italic; font-size: clamp(34px, 7vw, 120px); line-height: 1; text-decoration: none; }
+  .kontakt .mail:hover { color: var(--akzent); }
+  .kontakt-zeilen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 46px; color: var(--leise); line-height: 1.7; }
+  .kontakt-zeilen b { display: block; color: var(--papier); font-weight: 500; }
+  footer { display: flex; justify-content: space-between; padding: 130px var(--rand) 28px; color: var(--leise); }
+
+  .platzhalter { outline: 1.5px dashed rgba(224,100,60,.75); outline-offset: 6px; background: repeating-linear-gradient(-45deg, transparent 0 10px, rgba(224,100,60,.06) 10px 20px); }
+  .ph-hinweis { display: block; margin-bottom: 16px; color: var(--akzent); font-family: "Instrument Sans", sans-serif; }
+  .ueber-bild.platzhalter { color: var(--akzent); text-align: center; padding: 10px; }
+
+  /* ---------- Projektansicht ---------- */
+  #projekt { position: fixed; inset: 0; z-index: 50; background: var(--grund); overflow-y: auto; opacity: 0; pointer-events: none; transition: opacity .3s; }
+  #projekt.offen { opacity: 1; pointer-events: auto; }
+  .pz-zu { position: fixed; top: 18px; right: var(--rand); z-index: 2; background: none; border: 0; color: var(--papier); font: 500 12px "Instrument Sans", sans-serif; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+  .pz-inhalt { max-width: 1100px; margin: 0 auto; padding: 90px var(--rand) 130px; display: grid; gap: 50px; }
+  .pz-kopf { text-align: left; max-width: 620px; }
+  .pz-jahr { color: var(--leise); font-size: 12px; letter-spacing: .08em; }
+  .pz-titel { font-family: "Instrument Serif", serif; font-weight: 400; font-size: clamp(40px, 6vw, 92px); line-height: .95; margin: 8px 0 24px; }
+  .pz-text { font-size: 17px; line-height: 1.5; padding: 4px; margin-bottom: 22px; }
+  .pz-alt { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+  .pz-bild img { width: 100%; height: auto; display: block; }
+  .pz-weitere { display: grid; grid-template-columns: 5fr 4fr; gap: var(--abstand); align-items: start; }
+  .pz-weitere .pz-leer:nth-child(even) { margin-top: 120px; }
+  .pz-leer { display: grid; place-items: center; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--akzent); }
+
+  /* ---------- Handy ---------- */
+  @media (max-width: 760px) {
+    nav { gap: 12px; }
+    nav.klein { font-size: 11px; letter-spacing: .03em; }
+    .kapitel.mitte { padding-left: calc(var(--rand) + 12%); }
+    .titel em { padding-left: 1.1em; }
+    .eroeffnung { grid-template-columns: 1fr; row-gap: 18px; }
+    .eroeffnung figure, .eroeffnung .legende { grid-column: 1; }
+    .eroeffnung .legende { order: 2; }
+    .auswahl { grid-template-columns: repeat(6, 1fr); row-gap: 52px; }
+    .werk { grid-column: var(--mc) / span var(--ms); margin-top: 0; }
+    .auswahl:hover .werk img { opacity: 1; }
+    .index li a { grid-template-columns: 40px 1fr auto; gap: 12px; }
+    .spalten { grid-template-columns: 1fr; row-gap: 26px; }
+    .ueber-text, .ueber-bild, .kunden, .kontakt { grid-column: 1; }
+    .ueber-bild { margin-top: 0; width: 60%; margin-left: auto; }
+    .kontakt-zeilen { grid-template-columns: 1fr; gap: 14px; }
+    .pz-weitere { grid-template-columns: 1fr 1fr; }
+    .vorschau { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="oben">
+  <a class="name klein" href="#">Philipp Horak</a>
+  <nav class="klein"><a href="#arbeiten">Arbeiten</a><a href="#index">Index</a><a href="#ueber">Über</a><a href="#kontakt">Kontakt</a></nav>
+</header>
+
+<h1 class="titel serif">Philipp Horak <em>fotografiert in Wien</em></h1>
+
+<section class="eroeffnung">
+  <p class="legende klein"><strong>Marokko</strong><br>2024<br><a href="#arbeiten">Ausgewählte Arbeiten ↓</a></p>
+  <figure id="aufmacher"></figure>
+</section>
+
+<div class="kapitel" id="arbeiten"><h2 class="serif">Ausgewählt</h2><span class="klein">Porträt · Reportage · Food · Reise</span></div>
+<main class="auswahl" id="auswahl"></main>
+
+<div class="kapitel rechts" id="index"><h2 class="serif">Index</h2><span class="klein" id="index-zahl"></span></div>
+<section class="index">
+  <ol id="liste"></ol>
+  <div class="index-fuss klein"><span>Die 70 neuesten von 453 Serien</span><a href="#">Alle laden ↓</a></div>
+</section>
+<div class="vorschau" id="vorschau"><img alt=""></div>
+
+<div class="kapitel mitte" id="ueber"><h2 class="serif">Über</h2></div>
+<section class="spalten">
+  <div class="ueber-text platzhalter">
+    <span class="ph-hinweis klein">Platzhalter — Text schreibt Philipp</span>
+    Philipp Horak arbeitet als freier Fotograf in Wien. Hier stehen drei, vier Sätze: was er am liebsten fotografiert, für wen — und warum Menschen vor seiner Kamera locker werden.
+  </div>
+  <div class="ueber-bild platzhalter klein">Porträt von Philipp</div>
+</section>
+
+<div class="kapitel" id="kunden"><h2 class="serif">Kunden</h2></div>
+<section class="spalten">
+  <div class="kunden klein">
+    <span>Profil</span><span>Trend</span><span>Servus</span><span>Bergwelten</span><span>Terra Mater</span><span>Red Bulletin</span>
+    <span>Falter</span><span>Die Zeit</span><span>Stern</span><span>Brigitte</span><span>Geo</span><span>Le Monde</span>
+    <span>Focus</span><span>Wienerin</span><span>Steirereck</span><span>ÖBB</span><span>Miele</span><span>Toyota</span>
+    <span>Siemens</span><span>Opel</span><span>Greenpeace</span><span>Ärzte ohne Grenzen</span><span>Fraunhofer Institut</span><span>Wein &amp; Co</span>
+    <span>Kastner &amp; Öhler</span><span>UBM</span><span>BIG</span><span>Arnold Immobilien</span>u. v. m.
+  </div>
+</section>
+
+<div class="kapitel rechts" id="kontakt"><h2 class="serif">Kontakt</h2></div>
+<section class="spalten">
+  <div class="kontakt">
+    <a class="mail" href="mailto:philipp.horak@gmail.com">philipp.horak@gmail.com</a>
+    <div class="kontakt-zeilen">
+      <p><b>Telefon</b><a href="tel:+436765416866">+43 676 541 68 66</a></p>
+      <p><b>Büro</b>Kirchengasse 18/8, 1070 Wien</p>
+      <p><b>Agentur</b>presentperfect.productions</p>
+    </div>
+  </div>
+</section>
+
+<footer class="klein"><span>© Philipp Horak</span><a href="#">Nach oben ↑</a></footer>
+
+<script src="daten.js"></script>
+<script src="projekt-ansicht.js"></script>
+<script>
+  // Aufmacher
+  const auf = AUSWAHL[13];
+  document.getElementById('aufmacher').innerHTML = `<img src="${auf.big}" alt="${auf.t}" style="aspect-ratio:${auf.r}">`;
+  document.getElementById('aufmacher').onclick = () => oeffneProjekt(auf);
+
+  // Ausgewählt: [Index, Startspalte, Breite, Versatz px, Handy-Start, Handy-Breite]
+  const PLAN = [
+    [0,  1, 5,   0,  1, 5],   // Hannah
+    [14, 7, 6, 119,  1, 6],   // Israel
+    [1,  3, 3,  40,  2, 4],   // Scheuba
+    [2,  8, 4,   0,  1, 5],   // Nonnen
+    [15, 1, 7,  26,  1, 6],   // Weinlese
+    [5, 10, 3, 172,  3, 4],   // MA 48
+    [4,  2, 4,   0,  1, 4],   // Saudi Arabien
+    [10, 7, 3, 92,  3, 4],   // Trauben
+    [12, 4, 8,   0,  1, 6],   // Am Feld
+    [11, 1, 3, 66,  1, 4],   // Shigeru Ban
+    [6,  5, 4,   0,  2, 5],   // Down Syndrom
+    [7, 10, 3, 145,  1, 4],   // Neusiedlersee
+    [17, 2, 7,   0,  1, 6],   // Alles Clara
+    [3, 10, 3,  59,  3, 4],   // Ernhofer
+    [16, 1, 6,  40,  1, 6],   // Mardonna
+    [8,  8, 3,   0,  1, 4],   // Hackelhütte
+    [9,  4, 3, 79,  3, 4],   // Vernagthütte
+  ];
+  const auswahl = document.getElementById('auswahl');
+  PLAN.forEach(([i, c, s, o, mc, ms], n) => {
+    const p = AUSWAHL[i];
+    const f = document.createElement('figure');
+    f.className = 'werk';
+    f.style.cssText = `--c:${c};--s:${s};--o:${o};--mc:${mc};--ms:${ms}`;
+    f.innerHTML = `<img src="${s >= 6 ? p.big : p.mid}" alt="${p.t}" loading="lazy" style="aspect-ratio:${p.r}">
+      <figcaption><span class="nr">(${String(n + 1).padStart(2, '0')})</span><span class="wt">${p.t}</span><span class="wj">${p.jahr}</span></figcaption>`;
+    f.onclick = () => oeffneProjekt(p);
+    auswahl.appendChild(f);
+  });
+
+  // Index aller Serien mit Vorschaubild, das der Maus folgt
+  const liste = document.getElementById('liste');
+  document.getElementById('index-zahl').textContent = '453 Serien';
+  ALLE.forEach((p, n) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<a href="#"><span class="i-nr klein">${String(n + 1).padStart(3, '0')}</span><span class="i-t">${p.t}</span><span class="i-j">${p.jahr}</span></a>`;
+    const a = li.firstChild;
+    a.onclick = e => { e.preventDefault(); oeffneProjekt(p); };
+    a.onmouseenter = () => { if (!p.mid) return; vorschauBild.src = p.mid; vorschau.style.opacity = 1; };
+    a.onmouseleave = () => { vorschau.style.opacity = 0; };
+    liste.appendChild(li);
+  });
+  const vorschau = document.getElementById('vorschau'), vorschauBild = vorschau.querySelector('img');
+  addEventListener('mousemove', e => {
+    const x = Math.min(e.clientX + 30, innerWidth - 320), y = Math.min(e.clientY - 80, innerHeight - 420);
+    vorschau.style.transform = `translate(${x}px, ${Math.max(10, y)}px)`;
+  });
+  vorschau.style.left = vorschau.style.top = 0;
+</script>
+<a href="index.html" style="position:fixed;left:16px;bottom:16px;z-index:60;background:#EDE8DD;color:#161513;font:500 13px/1 -apple-system,system-ui,sans-serif;padding:12px 16px;border-radius:999px;text-decoration:none;box-shadow:0 4px 18px rgba(0,0,0,.25)">← Entwurf B · Übersicht</a>
+</body>
+</html>
