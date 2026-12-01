@@ -45,7 +45,7 @@
   .raster { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--abstand); row-gap: clamp(36px, 4.5vw, 70px);
             padding: clamp(36px, 5vw, 70px) var(--rand) 0; align-items: start; }
   .bild { grid-column: var(--c) / span var(--s); margin-top: calc(var(--o, 0) * 1px); cursor: zoom-in; }
-  .bild img { display: block; width: 100%; height: auto; background: #d8d3c7; transition: filter .3s; }
+  .bild img { display: block; width: min(100%, calc(88vh * var(--r, 10))); height: auto; background: #d8d3c7; transition: filter .3s; }
   .bild:hover img { filter: brightness(1.04) contrast(1.03); }
   .bild figcaption { display: flex; gap: 4px 12px; margin-top: 10px; line-height: 1.35; }
   .bild figcaption b { font-weight: 500; color: var(--leise); }
@@ -76,7 +76,7 @@
   /* ---------- Projektansicht ---------- */
   #projekt { position: fixed; inset: 0; z-index: 50; background: var(--grund); overflow-y: auto; opacity: 0; pointer-events: none; transition: opacity .3s; }
   #projekt.offen { opacity: 1; pointer-events: auto; }
-  .pz-zu { position: fixed; top: 18px; right: var(--rand); z-index: 2; background: none; border: 0; font: 500 12px "DM Mono", monospace; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; color: var(--tinte); }
+  .pz-zu { position: fixed; top: 18px; right: var(--rand); z-index: 2; background: var(--grund); padding: 8px 12px; border-radius: 99px; border: 0; font: 500 12px "DM Mono", monospace; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; color: var(--tinte); }
   .pz-inhalt { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--abstand); padding: 90px var(--rand) 120px; row-gap: 60px; }
   .pz-kopf { grid-column: 1 / span 4; position: sticky; top: 90px; align-self: start; }
   .pz-jahr { font: 12px "DM Mono", monospace; color: var(--leise); }
@@ -84,9 +84,11 @@
   .pz-text { font-size: 17px; line-height: 1.45; padding: 4px; margin-bottom: 26px; }
   .pz-alt { font: 12px "DM Mono", monospace; text-transform: uppercase; letter-spacing: .06em; }
   .pz-bild { grid-column: 6 / span 7; }
-  .pz-bild img { width: 100%; height: auto; display: block; }
+  .pz-bild img { width: min(100%, calc(88vh * var(--r, 10))); height: auto; display: block; }
   .pz-weitere { grid-column: 6 / span 7; display: grid; grid-template-columns: 1fr 1fr; gap: var(--abstand); align-items: start; }
-  .pz-weitere .pz-leer:nth-child(2) { margin-top: 90px; }
+  .pz-weitere .pz-spalte:nth-child(2) { margin-top: 90px; }
+  .pz-spalte { display: grid; gap: var(--abstand); align-content: start; }
+  .pz-spalte img { width: 100%; height: auto; display: block; }
   .pz-leer { display: grid; place-items: center; font: 12px "DM Mono", monospace; color: #B4462A; text-transform: uppercase; }
 
   /* ---------- Handy ---------- */
@@ -159,34 +161,35 @@
   // Reihenfolge (Index in AUSWAHL) und Platz jedes Bildes:
   // c = Startspalte, s = Breite in Spalten, o = Versatz nach unten in px  (Handy: mc/ms/mo bei 6 Spalten)
   const PLAN = [
-    [13, 1, 9,   0,   1, 6,   0],   // Marokko — sehr groß, links
-    [0, 10, 3, 260,   3, 4,   0],   // Hannah — klein, tief rechts daneben
-    [1,  3, 2,   0,   1, 3,   0],   // Scheuba — ganz klein
-    [12, 6, 7,  60,   4, 3,  70],   // Am Feld
-    [15, 1, 7, 120,   1, 6,   0],   // Weinlese
-    [2,  9, 4,   0,   2, 4,   0],   // Nonnen
-    [5,  5, 2,   0,   1, 3,   0],   // MA 48 — klein
-    [4,  8, 4,  80,   4, 3,  90],   // Saudi Arabien
-    [14, 2,10,   0,   1, 6,   0],   // Israel — fast ganze Breite
-    [10, 1, 3,  40,   1, 3,  60],   // Trauben
-    [6,  5, 4,   0,   4, 3,   0],   // Down Syndrom
-    [11,10, 2, 160,   2, 4,   0],   // Shigeru Ban — klein
-    [7,  2, 3,  60,   1, 3,   0],   // Neusiedlersee
-    [17, 5, 8,   0,   3, 4,  80],   // Alles Clara
-    [16, 1, 5,  40,   1, 6,   0],   // Mardonna
-    [8,  7, 2,   0,   1, 3,   0],   // Hackelhütte — klein
-    [3,  9, 4, 120,   4, 3, 110],   // Ernhofer
-    [9,  4, 3,   0,   2, 4,   0],   // Vernagthütte
+    [ 0, 1, 9,   0,   1, 6,   0],
+    [ 1, 10, 3, 260,   3, 4,   0],
+    [ 2,  3, 2,   0,   1, 3,   0],
+    [ 3, 6, 7,  60,   4, 3,  70],
+    [ 4, 1, 7, 120,   1, 6,   0],
+    [ 5,  9, 4,   0,   2, 4,   0],
+    [ 6,  5, 2,   0,   1, 3,   0],
+    [ 7,  8, 4,  80,   4, 3,  90],
+    [ 8, 2,10,   0,   1, 6,   0],
+    [ 9, 1, 3,  40,   1, 3,  60],
+    [10,  5, 4,   0,   4, 3,   0],
+    [11,10, 2, 160,   2, 4,   0],
+    [12,  2, 3,  60,   1, 3,   0],
+    [13, 5, 8,   0,   3, 4,  80],
+    [14, 1, 5,  40,   1, 6,   0],
+    [15,  7, 2,   0,   1, 3,   0],
+    [16,  9, 4, 120,   4, 3, 110],
+    [17,  4, 3,   0,   2, 4,   0],
   ];
   const raster = document.getElementById('arbeiten');
   PLAN.forEach(([i, c, s, o, mc, ms, mo], n) => {
     const p = AUSWAHL[i];
     const quer = p.r > 1.05;
+    if (!quer) s = Math.min(s, 7);   // Hochformate nie breiter als 7 Spalten, sonst höher als der Bildschirm
     const fig = document.createElement('figure');
     fig.className = 'bild';
     fig.tabIndex = 0;
     fig.style.cssText = `--c:${c};--s:${s};--o:${o};--mc:${mc};--ms:${ms};--mo:${mo}`;
-    fig.innerHTML = `<img src="${(s >= 6 || quer) ? p.big : p.mid}" alt="${p.t}" loading="${n < 3 ? 'eager' : 'lazy'}" style="aspect-ratio:${p.r}">
+    fig.innerHTML = `<img src="${(s >= 6 || quer) ? p.big : p.mid}" alt="${p.t}" loading="${n < 3 ? 'eager' : 'lazy'}" style="aspect-ratio:${p.r};--r:${p.r}">
       <figcaption class="mono"><b>${String(n + 1).padStart(2, '0')}</b><span>${p.t}</span><i>${p.jahr}</i></figcaption>`;
     fig.addEventListener('click', () => oeffneProjekt(p));
     fig.addEventListener('keydown', e => { if (e.key === 'Enter') oeffneProjekt(p); });
