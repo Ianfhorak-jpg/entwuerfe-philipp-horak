@@ -28,7 +28,7 @@
   });
 
   // 2. Auftauchen beim Scrollen
-  const AUFTAUCHEN = '.bild, .werk, .kapitel, .mehr, .ueber-text, .ueber-bild, .kunden, .kontakt, .kachel, .eroeffnung figure, .pz-bild, .pz-spalte > *';
+  const AUFTAUCHEN = '.bild, .werk, .kapitel, .mehr, .ueber-text, .ueber-bild, .kunden, .kontakt, .kachel, .eroeffnung figure, .held figure, .held-text, .mehr-mitte, .text-mitte > *, .pz-bild, .pz-spalte > *';
   const beobachter = new IntersectionObserver(eintraege => {
     eintraege.forEach(e => {
       if (!e.isIntersecting) return;

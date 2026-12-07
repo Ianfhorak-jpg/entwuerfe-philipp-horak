@@ -2,7 +2,7 @@
 // Titel + Titelbild stehen in daten.js; die übrigen Bilder der Serie werden erst beim Öffnen
 // aus serien/<datei> geladen (gebaut von analyse/serien_holen.py, Bilder direkt von philipphorak.com).
 // Text gibt es auf seiner Seite noch keinen — dafür bleibt ein Platzhalter, den Philipp füllt.
-const PLATZHALTER_TEXT = 'Platzhalter: zwei, drei Sätze zur Serie — für wen, wo, was war besonders. Schreibt Philipp selbst.';
+const PLATZHALTER_TEXT = 'Platzhalter: „Fotografiert für …" — ein, zwei Sätze. Schreibt Philipp selbst.';
 let offeneSerie = null;
 
 function oeffneProjekt(p) {

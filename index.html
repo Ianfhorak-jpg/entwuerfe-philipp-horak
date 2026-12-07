@@ -5,28 +5,41 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Website-Entwürfe Philipp Horak</title>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600&family=Archivo:wdth,wght@115,620&family=Schibsted+Grotesk:wght@600&display=swap" rel="stylesheet">
 <style>
-  body { margin: 0; background: #EFECE5; color: #2B211C; font: 16px/1.5 -apple-system, system-ui, sans-serif; }
+  body { margin: 0; background: #ECE8DF; color: #2B211C; font: 16px/1.5 -apple-system, system-ui, sans-serif; }
   main { max-width: 980px; margin: 0 auto; padding: 48px 16px 80px; }
   h1 { font-size: 30px; margin: 0 0 6px; }
-  .wahl { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 32px; }
-  a.karte { display: block; padding: 26px; text-decoration: none; color: inherit; border-radius: 4px; }
-  .a { background: #E7E3D9; border: 1px solid #cfc8b9; }
-  .b { background: #161513; color: #EDE8DD; }
-  .karte h2 { margin: 0 0 8px; font-size: 22px; }
-  .karte p { margin: 0; opacity: .8; }
+  h2.abschnitt { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: #7A6F66; margin: 44px 0 0; }
+  .wahl { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 16px; }
+  a.karte { display: block; padding: 24px; text-decoration: none; color: inherit; border-radius: 4px; background: #F6F3EC; border: 1px solid #d9d2c4; }
+  a.karte:hover { border-color: #2B211C; }
+  .probe { font-size: 34px; line-height: 1; margin: 0 0 12px; }
+  .karte h3 { margin: 0 0 6px; font-size: 17px; }
+  .karte p { margin: 0; opacity: .75; font-size: 15px; }
+  .alt a.karte { background: transparent; }
+  .b { background: #161513 !important; color: #EDE8DD; border-color: #161513 !important; }
   .hinweis { margin-top: 36px; padding: 16px 18px; border-left: 3px solid #B4462A; background: #fff8; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Zwei Entwürfe für philipphorak.com</h1>
+  <h1>Website-Entwürfe für philipphorak.com</h1>
   <p>Entwürfe zum Anschauen, das ist <b>nicht</b> die echte Seite. Die Fotos und die Reihenfolge der Serien kommen direkt von philipphorak.com, an der echten Seite wurde nichts verändert.</p>
+
+  <h2 class="abschnitt">Neu — Fassung C nach eurem Gespräch, in drei Schriften</h2>
   <div class="wahl">
-    <a class="karte a" href="entwurf-a.html"><h2>A — Hell &amp; frei</h2><p>Warmes Beige wie beim Vorbild, riesiger Name, Bilder frei und versetzt verteilt statt im strengen Raster.</p></a>
-    <a class="karte b" href="entwurf-b.html"><h2>B — Dunkel &amp; Magazin</h2><p>Fast schwarzer Grund, auf dem Farben leuchten, Serifenschrift wie ein Magazin, dazu ein Verzeichnis aller Serien.</p></a>
+    <a class="karte" href="neu.html?schrift=1"><p class="probe" style="font-family:'Familjen Grotesk';font-weight:600">Philipp Horak</p><h3>Schrift 1 — Familjen Grotesk</h3><p>Am nächsten an der jetzigen Schrift (Favorit).</p></a>
+    <a class="karte" href="neu.html?schrift=2"><p class="probe" style="font-family:'Archivo';font-weight:620;font-stretch:115%">Philipp Horak</p><h3>Schrift 2 — Archivo</h3><p>Breit und kräftig, wie im ersten Entwurf A.</p></a>
+    <a class="karte" href="neu.html?schrift=3"><p class="probe" style="font-family:'Schibsted Grotesk';font-weight:600">Philipp Horak</p><h3>Schrift 3 — Schibsted Grotesk</h3><p>Ruhig und klar, etwas schmaler.</p></a>
   </div>
-  <p class="hinweis"><b>Rot gestrichelt</b> = Platzhalter, den Philipp selbst füllt (Text über sich, Porträtfoto, Texte zu den Serien). Ein Klick auf ein Bild öffnet die ganze Serie mit allen Fotos.</p>
+  <p class="hinweis">Hell wie A, Name klein oben, das neueste Bild groß. Darunter die versetzte Anordnung, Titel erscheinen beim Darüberfahren. „Arbeiten“ öffnet alle Serien (als Bilder oder Liste), „Über“ eine eigene Seite. Unten Impressum und Datenschutz. <b>Rot gestrichelt</b> = Platzhalter, die Philipp füllt. Mit der dunklen Leiste unten links wechselt man die Schrift.</p>
+
+  <h2 class="abschnitt">Frühere Entwürfe</h2>
+  <div class="wahl alt">
+    <a class="karte" href="entwurf-a.html"><h3>A — Hell &amp; frei</h3><p>Riesiger Name, Bilder frei und versetzt verteilt.</p></a>
+    <a class="karte b" href="entwurf-b.html"><h3>B — Dunkel &amp; Magazin</h3><p>Fast schwarzer Grund, Serifenschrift, Verzeichnis aller Serien.</p></a>
+  </div>
 </main>
 </body>
 </html>

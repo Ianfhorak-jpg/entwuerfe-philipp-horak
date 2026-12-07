@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Philipp Horak · Fassung C</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>
+  // Drei Schriften zum Vergleichen (alle Sans Serif, alle kostenlos) — Auswahl über ?schrift=1|2|3.
+  // Seine jetzige Schrift „ABC Favorit" (Dinamo) ist kostenpflichtig und darf von hier aus nicht geladen werden;
+  // Nr. 1 ist die nächstliegende freie Alternative.
+  const SCHRIFTEN = {
+    1: { name: 'Familjen Grotesk', titel: 'Nah an seiner jetzigen (Favorit)', css: 'Familjen+Grotesk:wght@400;500;600;700', stark: 600, breite: '100%', lauf: '-.015em' },
+    2: { name: 'Archivo', titel: 'Breit & kräftig', css: 'Archivo:wdth,wght@100..125,400..700', stark: 620, breite: '115%', lauf: '-.02em' },
+    3: { name: 'Schibsted Grotesk', titel: 'Ruhig & klar', css: 'Schibsted+Grotesk:wght@400;500;600;700', stark: 600, breite: '100%', lauf: '-.025em' },
+  };
+  const SCHRIFT_NR = SCHRIFTEN[new URLSearchParams(location.search).get('schrift')] ? new URLSearchParams(location.search).get('schrift') : '1';
+  const SCHRIFT = SCHRIFTEN[SCHRIFT_NR];
+  document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `https://fonts.googleapis.com/css2?family=${SCHRIFT.css}&display=swap` }));
+  const wurzel = document.documentElement.style;
+  wurzel.setProperty('--schrift', `"${SCHRIFT.name}", system-ui, sans-serif`);
+  wurzel.setProperty('--stark', SCHRIFT.stark);
+  wurzel.setProperty('--breite', SCHRIFT.breite);
+  wurzel.setProperty('--lauf', SCHRIFT.lauf);
+</script>
+<style>
+  :root {
+    --grund: #ECE8DF;      /* cremiges Weiß wie Entwurf A, etwas heller */
+    --tinte: #2B211C;
+    --leise: #7A6F66;
+    --linie: rgba(43,33,28,.16);
+    --rand: clamp(18px, 4vw, 56px);
+    --abstand: clamp(16px, 2.4vw, 34px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--grund); color: var(--tinte); font-family: var(--schrift); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  .klein { font-size: 12px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; }
+  .stark { font-weight: var(--stark); font-stretch: var(--breite); letter-spacing: var(--lauf); }
+
+  /* ---------- Kopf: Name klein, scrollt mit weg ---------- */
+  .kopf { padding: clamp(20px, 2.6vw, 34px) var(--rand) 0; }
+  .kopf-zeile { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; }
+  .name { font-size: clamp(20px, 1.8vw, 27px); line-height: 1; text-align: left; }
+  .kopf nav { display: flex; gap: clamp(16px, 2.6vw, 36px); }
+  .kopf nav a, .kopf nav button { text-decoration: none; cursor: pointer; }
+  .kopf nav a:hover, .kopf nav button:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .name-satz { max-width: 520px; margin-top: 12px; font-size: 16px; color: var(--leise); }
+  .name-satz[hidden] { display: block; visibility: hidden; height: 0; margin: 0; overflow: hidden; }
+
+  /* ---------- Großes Bild oben, Titel darunter zentriert ---------- */
+  .held { display: grid; justify-items: center; padding: clamp(34px, 6vw, 90px) var(--rand) 0; }
+  .held figure { cursor: zoom-in; width: 100%; }
+  .held img { display: block; margin: 0 auto; width: min(100%, calc(68vh * var(--r, 1)), 1100px); height: auto; background: #dcd7cc; }
+  .held-text { text-align: center; margin-top: 20px; max-width: 560px; }
+  .held-text .klein { color: var(--leise); }
+  .held-satz { margin-top: 10px; font-size: 17px; padding: 4px 8px; }
+
+  /* ---------- Freie, versetzte Anordnung (wie A), Bilder kleiner, mehr Luft ---------- */
+  .raster { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--abstand); row-gap: clamp(50px, 5.5vw, 96px);
+            padding: clamp(100px, 12vw, 180px) var(--rand) 0; align-items: start; }
+  .bild { grid-column: var(--c) / span var(--s); margin-top: calc(var(--o, 0) * 1px); cursor: zoom-in; }
+  .bild img { display: block; width: min(100%, calc(76vh * var(--r, 1))); height: auto; background: #dcd7cc; }
+  .bild figcaption { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; opacity: 0; transform: translateY(-4px); transition: opacity .35s, transform .35s; }
+  .bild figcaption i { font-style: normal; color: var(--leise); }
+  .bild:hover figcaption, .bild:focus figcaption { opacity: 1; transform: none; }
+
+  .mehr-mitte { text-align: center; padding: clamp(90px, 11vw, 160px) var(--rand) 0; }
+  .mehr-mitte button { font-size: clamp(22px, 2.6vw, 38px); line-height: 1.1; border-bottom: 2px solid currentColor; padding-bottom: 4px; }
+  .mehr-mitte p { margin-bottom: 14px; color: var(--leise); }
+
+  /* ---------- Textteile: zentriert, viel Weißraum ---------- */
+  .text-mitte { padding: clamp(130px, 15vw, 230px) var(--rand) 0; text-align: center; }
+  .text-mitte > .klein { color: var(--leise); margin-bottom: 28px; }
+  .kunden { max-width: 900px; margin: 0 auto; font-size: clamp(20px, 2.2vw, 32px); line-height: 1.35; }
+  .kunden span { display: inline-block; margin: 0 .55em; white-space: nowrap; }
+  .kunden span.leise { color: var(--leise); }
+  .mail { display: inline-block; font-size: clamp(26px, 4.4vw, 66px); line-height: 1; text-decoration: none; border-bottom: 2px solid currentColor; max-width: 100%; overflow-wrap: anywhere; }
+  .kontakt-zeilen { display: flex; justify-content: center; flex-wrap: wrap; gap: 18px clamp(30px, 6vw, 90px); margin-top: 42px; font-size: 17px; line-height: 1.6; }
+  .kontakt-zeilen .klein { color: var(--leise); }
+  .kontakt-zeilen a { text-decoration: none; }
+  footer { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px 34px; padding: 150px var(--rand) 34px; color: var(--leise); }
+  footer button:hover { color: var(--tinte); }
+
+  .platzhalter { outline: 1.5px dashed rgba(180, 70, 40, .7); outline-offset: 6px; background: repeating-linear-gradient(-45deg, transparent 0 10px, rgba(180,70,40,.05) 10px 20px); }
+  .platzhalter-hinweis { display: block; color: #B4462A; margin-bottom: 8px; }
+
+  /* ---------- Ebenen (Alle Arbeiten, Über, Impressum) ---------- */
+  .ebene { position: fixed; inset: 0; z-index: 40; background: var(--grund); overflow-y: auto; opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .ebene.offen { opacity: 1; pointer-events: auto; }
+  .zu { position: fixed; top: 18px; right: var(--rand); z-index: 3; background: var(--grund); padding: 10px 14px; font-size: 13px; border-radius: 99px; }
+  .eb-inhalt { padding: 90px var(--rand) 130px; }
+  .eb-kopf { text-align: center; margin-bottom: clamp(40px, 6vw, 80px); }
+  .eb-kopf h2 { font-size: clamp(36px, 5vw, 76px); line-height: 1; }
+  .eb-kopf p { color: var(--leise); margin-top: 12px; }
+  .umschalter { display: inline-flex; gap: 6px; margin-top: 24px; padding: 4px; border: 1px solid var(--linie); border-radius: 99px; }
+  .umschalter button { padding: 8px 16px; border-radius: 99px; }
+  .umschalter button[aria-pressed="true"] { background: var(--tinte); color: var(--grund); }
+
+  .alle-spalten { display: grid; grid-template-columns: repeat(var(--sp, 4), minmax(0, 1fr)); gap: var(--abstand); align-items: start; max-width: 1400px; margin: 0 auto; }
+  .alle-spalte { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(26px, 3vw, 44px); }
+  .alle-spalte:nth-child(even) { margin-top: clamp(30px, 5vw, 80px); }
+  .kachel { cursor: zoom-in; }
+  .kachel img { width: 100%; height: auto; display: block; background: #dcd7cc; }
+  .kachel figcaption { display: flex; gap: 10px; margin-top: 8px; }
+  .kachel figcaption span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kachel figcaption i { font-style: normal; color: var(--leise); margin-left: auto; }
+
+  .alle-liste { list-style: none; max-width: 1100px; margin: 0 auto; }
+  .alle-liste a { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: baseline; padding: 13px 0; border-bottom: 1px solid var(--linie); text-decoration: none; transition: padding .3s, color .3s; }
+  .alle-liste a:hover { padding-left: 14px; color: #8A3B24; }
+  .alle-liste .l-t { font-size: clamp(18px, 2vw, 28px); line-height: 1.15; }
+  .alle-liste .l-j { color: var(--leise); }
+  .vorschau { position: fixed; left: 0; top: 0; z-index: 45; width: 280px; pointer-events: none; opacity: 0; transition: opacity .2s; }
+  .vorschau img { width: 100%; height: auto; display: block; }
+  .alle-mehr { display: block; margin: clamp(50px, 6vw, 80px) auto 0; border: 1px solid currentColor; border-radius: 99px; padding: 14px 26px; transition: background .3s, color .3s; }
+  .alle-mehr:hover { background: var(--tinte); color: var(--grund); }
+
+  .ueber-raster { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--abstand); max-width: 1300px; margin: 0 auto; align-items: start; }
+  .ueber-einleitung { grid-column: 3 / span 8; text-align: center; font-size: clamp(20px, 2.2vw, 30px); line-height: 1.35; padding: 10px; }
+  .ueber-foto { aspect-ratio: .75; display: grid; place-items: center; color: #B4462A; text-align: center; padding: 10px; }
+  .ueber-foto:nth-of-type(1) { grid-column: 2 / span 3; margin-top: 60px; }
+  .ueber-foto:nth-of-type(2) { grid-column: 6 / span 3; }
+  .ueber-foto:nth-of-type(3) { grid-column: 10 / span 2; margin-top: 140px; }
+  .lebenslauf { grid-column: 3 / span 8; display: grid; grid-template-columns: 1fr 1fr; gap: 40px clamp(30px, 5vw, 70px); margin-top: 40px; padding: 10px; }
+  .lebenslauf h3 { margin-bottom: 14px; color: var(--leise); }
+  .lebenslauf li { list-style: none; display: grid; grid-template-columns: 70px 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--linie); }
+  .lebenslauf li b { font-weight: 500; color: var(--leise); }
+  .rechtstext { max-width: 720px; margin: 0 auto; padding: 12px; line-height: 1.65; }
+  .rechtstext h3 { margin: 28px 0 8px; }
+  .rechtstext p + p { margin-top: 6px; }
+
+  /* ---------- Serienansicht: ruhig und zentriert ---------- */
+  #projekt { position: fixed; inset: 0; z-index: 50; background: var(--grund); overflow-y: auto; opacity: 0; pointer-events: none; transition: opacity .3s; }
+  #projekt.offen { opacity: 1; pointer-events: auto; }
+  .pz-zu { position: fixed; top: 18px; right: var(--rand); z-index: 2; background: var(--grund); padding: 8px 12px; border-radius: 99px; border: 0; font: 500 12px var(--schrift); letter-spacing: .07em; text-transform: uppercase; cursor: pointer; color: var(--tinte); font-size: 13px; padding: 10px 14px; }
+  .pz-inhalt { display: grid; justify-items: center; gap: clamp(40px, 6vw, 80px); padding: 90px var(--rand) 130px; }
+  .pz-kopf { text-align: center; max-width: 620px; }
+  .pz-jahr { font-size: 12px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; color: var(--leise); }
+  .pz-titel { font-weight: var(--stark); font-stretch: var(--breite); letter-spacing: var(--lauf); font-size: clamp(32px, 4.4vw, 64px); line-height: 1; margin: 10px 0 18px; }
+  .pz-text { font-size: 17px; padding: 4px 8px; margin-bottom: 18px; }
+  .pz-alt { font-size: 13px; text-underline-offset: 4px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; color: var(--leise); }
+  .pz-bild { width: 100%; }
+  .pz-bild img { display: block; margin: 0 auto; width: min(100%, calc(84vh * var(--r, 1)), 1100px); height: auto; }
+  .pz-weitere { width: 100%; max-width: 1000px; display: grid; grid-template-columns: 1fr 1fr; gap: var(--abstand); align-items: start; }
+  .pz-weitere .pz-spalte:nth-child(2) { margin-top: 110px; }
+  .pz-spalte { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--abstand); align-content: start; }
+  .pz-spalte img { width: 100%; height: auto; display: block; }
+  .pz-leer { display: grid; place-items: center; font-size: 12px; letter-spacing: .07em; color: #B4462A; text-transform: uppercase; }
+
+  /* ---------- Schrift-Umschalter (nur für den Entwurf) ---------- */
+  .entwurf-leiste { position: fixed; left: 14px; bottom: 14px; z-index: 60; display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 99px;
+                    background: #2B211C; color: #ECE8DF; font: 500 12px/1 -apple-system, system-ui, sans-serif; box-shadow: 0 4px 18px rgba(0,0,0,.25); }
+  .entwurf-leiste a { text-decoration: none; padding: 7px 10px; border-radius: 99px; }
+  .entwurf-leiste a[aria-current] { background: #ECE8DF; color: #2B211C; }
+
+  /* ---------- Handy: Bilder mittig untereinander ---------- */
+  @media (max-width: 760px) {
+    .kopf-zeile { flex-direction: column; align-items: flex-start; gap: 14px; }
+    .raster { grid-template-columns: 1fr; row-gap: 56px; padding-top: 90px; }
+    .bild { grid-column: 1; margin-top: 0; justify-self: center; width: var(--mw, 80%); }
+    .bild figcaption { display: none; }
+    .alle-spalten { --sp: 2 !important; }
+    .ueber-raster { grid-template-columns: repeat(6, 1fr); }
+    .ueber-einleitung, .lebenslauf { grid-column: 1 / -1; }
+    .lebenslauf { grid-template-columns: 1fr; }
+    .ueber-foto:nth-of-type(1) { grid-column: 1 / span 3; margin-top: 30px; }
+    .ueber-foto:nth-of-type(2) { grid-column: 4 / span 3; }
+    .ueber-foto:nth-of-type(3) { grid-column: 2 / span 3; margin-top: 0; }
+    .vorschau { display: none; }
+    .pz-weitere .pz-spalte:nth-child(2) { margin-top: 50px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="kopf" id="oben">
+  <div class="kopf-zeile">
+    <button class="name stark" type="button" aria-expanded="false" title="Kurz über Philipp">Philipp Horak</button>
+    <nav class="klein"><button type="button" data-ebene="alle">Arbeiten</button><button type="button" data-ebene="ueber">Über</button><a href="#kontakt">Kontakt</a></nav>
+  </div>
+  <p class="name-satz platzhalter" hidden>Platzhalter: ein Satz über Philipp — z. B. wen und was er fotografiert. Erscheint beim Klick auf den Namen.</p>
+</header>
+
+<section class="held">
+  <figure id="held-bild"></figure>
+  <div class="held-text">
+    <p class="klein" id="held-titel"></p>
+    <p class="held-satz platzhalter">Fotografiert für … — ein Satz, schreibt Philipp.</p>
+  </div>
+</section>
+
+<main class="raster" id="arbeiten"></main>
+
+<div class="mehr-mitte">
+  <p class="klein" id="mehr-zahl"></p>
+  <button type="button" class="stark" data-ebene="alle">Alle Arbeiten ansehen</button>
+</div>
+
+<section class="text-mitte" id="kunden">
+  <p class="klein">Kunden</p>
+  <p class="kunden"><span>Profil</span><span>Trend</span><span>Servus</span><span>Bergwelten</span><span>Terra Mater</span><span>Red Bulletin</span><span>Falter</span><span>Die Zeit</span><span>Stern</span><span>Brigitte</span><span>Geo</span><span>Le Monde</span><span>Focus</span><span>Steirereck</span><span>ÖBB</span><span>Miele</span><span>Toyota</span><span>Siemens</span><span>Greenpeace</span><span>Ärzte ohne Grenzen</span><span>Fraunhofer</span><span>Wein&nbsp;&amp;&nbsp;Co</span><span class="leise">und viele mehr</span></p>
+</section>
+
+<section class="text-mitte" id="kontakt">
+  <p class="klein">Kontakt</p>
+  <a class="mail stark" href="mailto:philipp.horak@gmail.com">philipp.horak@gmail.com</a>
+  <div class="kontakt-zeilen">
+    <p><span class="klein">Telefon</span><br><a href="tel:+436765416866">+43 676 541 68 66</a></p>
+    <p><span class="klein">Büro</span><br>Kirchengasse 18/8, 1070 Wien</p>
+    <p><span class="klein">Agentur</span><br>presentperfect.productions</p>
+  </div>
+</section>
+
+<footer class="klein"><span>© Philipp Horak</span><button type="button" data-ebene="impressum">Impressum</button><button type="button" data-ebene="datenschutz">Datenschutz</button></footer>
+
+<div class="ebene" id="ebene" role="dialog" aria-modal="true"><button class="zu klein" type="button">Schließen ✕</button><div class="eb-inhalt"></div></div>
+<div class="vorschau" id="vorschau"><img alt=""></div>
+
+<nav class="entwurf-leiste" id="entwurf-leiste"></nav>
+
+<script src="daten.js"></script>
+<script src="projekt-ansicht.js"></script>
+<script src="bewegung.js"></script>
+<script>
+  // ---------- Großes Bild oben: die neueste Serie ----------
+  const auf = AUSWAHL[0];
+  document.getElementById('held-bild').innerHTML = `<img src="${auf.big}" alt="${auf.t}" style="aspect-ratio:${auf.r};--r:${auf.r}">`;
+  document.getElementById('held-bild').onclick = () => oeffneProjekt(auf);
+  document.getElementById('held-titel').textContent = `${auf.t} · ${auf.jahr}`;
+
+  // ---------- Name: beim Klick erscheint ein kurzer Satz ----------
+  const nameKnopf = document.querySelector('.name'), nameSatz = document.querySelector('.name-satz');
+  nameKnopf.onclick = () => { nameSatz.hidden = !nameSatz.hidden; nameKnopf.setAttribute('aria-expanded', String(!nameSatz.hidden)); };
+
+  // ---------- Versetzte Anordnung der nächsten 17 Serien ----------
+  // [Serie, Startspalte, Breite (von 12), Versatz nach unten in px, Breite am Handy]
+  const PLAN = [
+    [ 1,  2, 5,   0, '86%'], [ 2,  8, 4, 150, '66%'],
+    [ 3,  1, 3,  40, '58%'], [ 4,  5, 4,   0, '80%'], [ 5, 10, 3, 200, '62%'],
+    [ 6,  3, 4,   0, '74%'], [ 7,  8, 5,  90, '86%'],
+    [ 8,  1, 4,  60, '70%'], [ 9,  6, 3,   0, '60%'], [10, 10, 3, 130, '66%'],
+    [11,  2, 5,   0, '84%'], [12,  8, 4, 170, '70%'],
+    [13,  4, 3,   0, '60%'], [14,  8, 5,  40, '86%'],
+    [15,  1, 4,   0, '72%'], [16,  6, 4, 110, '78%'], [17, 11, 2,   0, '56%'],
+  ];
+  const raster = document.getElementById('arbeiten');
+  PLAN.forEach(([i, c, s, o, mw], n) => {
+    const p = AUSWAHL[i]; if (!p) return;
+    const fig = document.createElement('figure');
+    fig.className = 'bild'; fig.tabIndex = 0;
+    fig.style.cssText = `--c:${c};--s:${s};--o:${o};--mw:${mw}`;
+    fig.innerHTML = `<img src="${p.big}" alt="${p.t}" loading="${n < 2 ? 'eager' : 'lazy'}" decoding="async" style="aspect-ratio:${p.r};--r:${p.r}">
+      <figcaption class="klein"><span>${p.t}</span><i>${p.jahr}</i></figcaption>`;
+    fig.addEventListener('click', () => oeffneProjekt(p));
+    fig.addEventListener('keydown', e => { if (e.key === 'Enter') oeffneProjekt(p); });
+    raster.appendChild(fig);
+  });
+  document.getElementById('mehr-zahl').textContent = `${ALLE.length} Serien`;
+
+  // ---------- Ebenen ----------
+  const ebene = document.getElementById('ebene'), ebInhalt = ebene.querySelector('.eb-inhalt');
+  const vorschau = document.getElementById('vorschau'), vorschauBild = vorschau.querySelector('img');
+  function schliesseEbene() { ebene.classList.remove('offen'); document.body.style.overflow = ''; vorschau.style.opacity = 0; }
+  ebene.querySelector('.zu').onclick = schliesseEbene;
+  addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (document.getElementById('projekt')?.classList.contains('offen')) return;   // erst die Serie schließen
+    schliesseEbene();
+  });
+  document.querySelectorAll('[data-ebene]').forEach(k => k.addEventListener('click', () => oeffneEbene(k.dataset.ebene)));
+
+  function oeffneEbene(name) {
+    ebInhalt.innerHTML = EBENEN[name]();
+    if (name === 'alle') alleArbeitenAufbauen();
+    ebene.classList.add('offen');
+    ebene.scrollTop = 0;
+    document.body.style.overflow = 'hidden';
+  }
+
+  const PH = t => `<span class="platzhalter-hinweis klein">${t}</span>`;
+  const EBENEN = {
+    alle: () => `
+      <header class="eb-kopf"><h2 class="stark">Alle Arbeiten</h2><p class="klein">${ALLE.length} Serien · neueste zuerst</p>
+        <div class="umschalter klein"><button type="button" data-ansicht="bilder" aria-pressed="true">Bilder</button><button type="button" data-ansicht="liste" aria-pressed="false">Liste</button></div></header>
+      <div class="alle-spalten"></div>
+      <ol class="alle-liste" hidden></ol>
+      <button class="alle-mehr klein" type="button"></button>`,
+    ueber: () => `
+      <header class="eb-kopf"><h2 class="stark">Über Philipp</h2></header>
+      <div class="ueber-raster">
+        <div class="ueber-einleitung platzhalter">${PH('Platzhalter — Text schickt Philipp')}Drei, vier Sätze über Philipp: woher er kommt, was er am liebsten fotografiert, für wen er arbeitet und was ein Shooting mit ihm ausmacht.</div>
+        <div class="ueber-foto platzhalter klein">Porträt 1</div><div class="ueber-foto platzhalter klein">Porträt 2</div><div class="ueber-foto platzhalter klein">Porträt 3</div>
+        <div class="lebenslauf platzhalter">
+          <div><h3 class="klein">Werdegang</h3><ol><li><b>Jahr</b>Station / Ausbildung</li><li><b>Jahr</b>Station</li><li><b>Jahr</b>Station</li><li><b>seit …</b>Freier Fotograf in Wien</li></ol></div>
+          <div><h3 class="klein">Auszeichnungen</h3><ol><li><b>Jahr</b>Preis — wofür</li><li><b>Jahr</b>Preis — wofür</li><li><b>Jahr</b>Ausstellung / Buch</li></ol></div>
+        </div>
+      </div>`,
+    impressum: () => `
+      <header class="eb-kopf"><h2 class="stark">Impressum</h2></header>
+      <div class="rechtstext platzhalter">${PH('Platzhalter — Inhalt prüft Ian (§ 5 ECG, § 25 MedienG)')}
+        <p><b>Philipp Horak</b><br>Fotograf</p><p>Kirchengasse 18/8, 1070 Wien, Österreich</p>
+        <p>Telefon +43 676 541 68 66 · philipp.horak@gmail.com</p>
+        <h3 class="klein">Angaben laut § 5 E-Commerce-Gesetz</h3>
+        <p>Unternehmensgegenstand: Fotografie</p><p>UID-Nummer: …</p><p>Gewerbebehörde / Kammer: …</p><p>Anwendbare Rechtsvorschriften: …</p>
+        <h3 class="klein">Offenlegung nach § 25 Mediengesetz</h3><p>Medieninhaber: Philipp Horak · Blattlinie: Präsentation der fotografischen Arbeiten</p>
+        <h3 class="klein">Urheberrecht</h3><p>Alle Fotos © Philipp Horak. Nutzung nur nach Absprache.</p></div>`,
+    datenschutz: () => `
+      <header class="eb-kopf"><h2 class="stark">Datenschutz</h2></header>
+      <div class="rechtstext platzhalter">${PH('Platzhalter — Inhalt prüft Ian (DSGVO)')}
+        <p>Welche Daten die Seite verarbeitet (z. B. Server-Protokolle, eingebettete Schriften), wofür und wie lange; Rechte der Besucher; Kontakt.</p></div>`,
+  };
+
+  // ---------- Alle Arbeiten: Bilder oder Liste, je 30 auf einmal ----------
+  const PORTION = 30;
+  function alleArbeitenAufbauen() {
+    const spaltenBox = ebInhalt.querySelector('.alle-spalten'), liste = ebInhalt.querySelector('.alle-liste'), mehr = ebInhalt.querySelector('.alle-mehr');
+    const SP = innerWidth < 760 ? 2 : innerWidth < 1100 ? 3 : 4;
+    spaltenBox.style.setProperty('--sp', SP);
+    const spalten = Array.from({ length: SP }, () => spaltenBox.appendChild(Object.assign(document.createElement('div'), { className: 'alle-spalte' })));
+    const hoehen = spalten.map((_, k) => (k % 2) * 0.1);
+    const stand = { bilder: 0, liste: 0 };
+    let ansicht = 'bilder';
+
+    function kachel(p) {
+      const k = hoehen.indexOf(Math.min(...hoehen));
+      const fig = document.createElement('figure');
+      fig.className = 'kachel'; fig.tabIndex = 0;
+      fig.innerHTML = `<img src="${p.big}" alt="${p.t}" loading="lazy" decoding="async" style="aspect-ratio:${p.r}"><figcaption class="klein"><span>${p.t}</span><i>${p.jahr}</i></figcaption>`;
+      fig.onclick = () => oeffneProjekt(p);
+      fig.onkeydown = e => { if (e.key === 'Enter') oeffneProjekt(p); };
+      spalten[k].appendChild(fig); hoehen[k] += 1 / p.r + 0.15;
+    }
+    function zeile(p) {
+      const li = document.createElement('li');
+      li.innerHTML = `<a href="#"><span class="l-t stark">${p.t}</span><span class="l-j klein">${p.jahr}</span></a>`;
+      const a = li.firstChild;
+      a.onclick = e => { e.preventDefault(); oeffneProjekt(p); };
+      a.onmouseenter = () => { vorschauBild.src = p.mid; vorschau.style.opacity = 1; };
+      a.onmouseleave = () => { vorschau.style.opacity = 0; };
+      liste.appendChild(li);
+    }
+    function weiter() {
+      const von = stand[ansicht], bis = Math.min(von + PORTION, ALLE.length);
+      ALLE.slice(von, bis).forEach(ansicht === 'bilder' ? kachel : zeile);
+      stand[ansicht] = bis;
+      const uebrig = ALLE.length - bis;
+      mehr.textContent = `Weitere ${Math.min(PORTION, uebrig)} laden · noch ${uebrig}`;
+      mehr.hidden = uebrig === 0;
+    }
+    ebInhalt.querySelectorAll('[data-ansicht]').forEach(b => b.onclick = () => {
+      ansicht = b.dataset.ansicht;
+      ebInhalt.querySelectorAll('[data-ansicht]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      spaltenBox.hidden = ansicht !== 'bilder'; liste.hidden = ansicht !== 'liste';
+      if (stand[ansicht] === 0) weiter(); else { const u = ALLE.length - stand[ansicht]; mehr.textContent = `Weitere ${Math.min(PORTION, u)} laden · noch ${u}`; mehr.hidden = u === 0; }
+    });
+    mehr.onclick = weiter;
+    weiter();
+  }
+  addEventListener('mousemove', e => {
+    const x = Math.min(e.clientX + 28, innerWidth - 300), y = Math.min(e.clientY - 70, innerHeight - 400);
+    vorschau.style.transform = `translate(${x}px, ${Math.max(10, y)}px)`;
+  });
+
+  // ---------- Leiste nur für den Entwurf: Schrift umschalten ----------
+  document.getElementById('entwurf-leiste').innerHTML = `<a href="index.html">← Übersicht</a>` +
+    Object.entries(SCHRIFTEN).map(([nr, s]) => `<a href="?schrift=${nr}" title="${s.name} — ${s.titel}" ${nr === SCHRIFT_NR ? 'aria-current="true"' : ''}>Schrift ${nr}</a>`).join('');
+</script>
+</body>
+</html>
