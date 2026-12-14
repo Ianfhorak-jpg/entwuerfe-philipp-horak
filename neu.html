@@ -24,6 +24,8 @@
   wurzel.setProperty('--stark', SCHRIFT.stark);
   wurzel.setProperty('--breite', SCHRIFT.breite);
   wurzel.setProperty('--lauf', SCHRIFT.lauf);
+  const KOPF = new URLSearchParams(location.search).get('kopf') === 'frei' ? 'frei' : 'leiste';
+  if (KOPF === 'frei') document.documentElement.classList.add('kopf-frei');
 </script>
 <style>
   :root {
@@ -41,27 +43,23 @@
   .klein { font-size: 12px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; }
   .stark { font-weight: var(--stark); font-stretch: var(--breite); letter-spacing: var(--lauf); }
 
-  /* ---------- Kopf: Name klein, scrollt mit weg ---------- */
-  .kopf { padding: clamp(20px, 2.6vw, 34px) var(--rand) 0; }
-  .kopf-zeile { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; }
-  .name { font-size: clamp(20px, 1.8vw, 27px); line-height: 1; text-align: left; }
-  .kopf nav { display: flex; gap: clamp(16px, 2.6vw, 36px); }
-  .kopf nav a, .kopf nav button { text-decoration: none; cursor: pointer; }
+  /* ---------- Kopf: Name riesig, mittig, bleibt beim Scrollen stehen (wie supersusi.com) ----------
+     Zwei Varianten (Umschalter unten links, ?kopf=leiste|frei):
+     leiste = cremefarbener Streifen, Fotos laufen darunter durch → Name immer lesbar.
+     frei   = kein Streifen, mix-blend-mode: difference → Name auf Creme dunkel, über Fotos invertiert. */
+  .kopf { position: fixed; top: 0; left: 0; right: 0; z-index: 30; pointer-events: none; text-align: center;
+          padding: clamp(8px, 1.1vw, 16px) var(--rand) clamp(10px, 1.2vw, 16px); background: var(--grund); color: var(--tinte); }
+  .kopf-frei .kopf { background: none; color: #fff; mix-blend-mode: difference; }
+  .name { display: inline-block; pointer-events: auto; font-size: var(--name-gr, 10vw); line-height: .84; text-transform: uppercase; white-space: nowrap; }
+  .name span { display: inline; }
+  .kopf nav { display: flex; justify-content: center; gap: clamp(18px, 2.6vw, 36px); margin-top: clamp(8px, 1vw, 14px); }
+  .kopf nav a, .kopf nav button { pointer-events: auto; text-decoration: none; cursor: pointer; }
   .kopf nav a:hover, .kopf nav button:hover { text-decoration: underline; text-underline-offset: 4px; }
-  .name-satz { max-width: 520px; margin-top: 12px; font-size: 16px; color: var(--leise); }
-  .name-satz[hidden] { display: block; visibility: hidden; height: 0; margin: 0; overflow: hidden; }
-
-  /* ---------- Großes Bild oben, Titel darunter zentriert ---------- */
-  .held { display: grid; justify-items: center; padding: clamp(34px, 6vw, 90px) var(--rand) 0; }
-  .held figure { cursor: zoom-in; width: 100%; }
-  .held img { display: block; margin: 0 auto; width: min(100%, calc(68vh * var(--r, 1)), 1100px); height: auto; background: #dcd7cc; }
-  .held-text { text-align: center; margin-top: 20px; max-width: 560px; }
-  .held-text .klein { color: var(--leise); }
-  .held-satz { margin-top: 10px; font-size: 17px; padding: 4px 8px; }
+  #kontakt, #kunden { scroll-margin-top: var(--kopf-h, 180px); }
 
   /* ---------- Freie, versetzte Anordnung (wie A), Bilder kleiner, mehr Luft ---------- */
   .raster { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--abstand); row-gap: clamp(50px, 5.5vw, 96px);
-            padding: clamp(100px, 12vw, 180px) var(--rand) 0; align-items: start; }
+            padding: calc(var(--kopf-h, 180px) + clamp(40px, 5vw, 80px)) var(--rand) 0; align-items: start; }
   .bild { grid-column: var(--c) / span var(--s); margin-top: calc(var(--o, 0) * 1px); cursor: zoom-in; }
   .bild img { display: block; width: min(100%, calc(76vh * var(--r, 1))); height: auto; background: #dcd7cc; }
   .bild figcaption { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; opacity: 0; transform: translateY(-4px); transition: opacity .35s, transform .35s; }
@@ -156,11 +154,12 @@
                     background: #2B211C; color: #ECE8DF; font: 500 12px/1 -apple-system, system-ui, sans-serif; box-shadow: 0 4px 18px rgba(0,0,0,.25); }
   .entwurf-leiste a { text-decoration: none; padding: 7px 10px; border-radius: 99px; }
   .entwurf-leiste a[aria-current] { background: #ECE8DF; color: #2B211C; }
+  .entwurf-leiste .trenner { width: 1px; height: 18px; background: rgba(236,232,223,.35); margin: 0 4px; }
+  @media (max-width: 760px) { .entwurf-leiste { flex-wrap: wrap; right: 14px; border-radius: 18px; } }
 
   /* ---------- Handy: Bilder mittig untereinander ---------- */
   @media (max-width: 760px) {
-    .kopf-zeile { flex-direction: column; align-items: flex-start; gap: 14px; }
-    .raster { grid-template-columns: 1fr; row-gap: 56px; padding-top: 90px; }
+    .raster { grid-template-columns: 1fr; row-gap: 56px; padding-top: calc(var(--kopf-h, 160px) + 36px); }
     .bild { grid-column: 1; margin-top: 0; justify-self: center; width: var(--mw, 80%); }
     .bild figcaption { display: none; }
     .alle-spalten { --sp: 2 !important; }
@@ -178,20 +177,9 @@
 <body>
 
 <header class="kopf" id="oben">
-  <div class="kopf-zeile">
-    <button class="name stark" type="button" aria-expanded="false" title="Kurz über Philipp">Philipp Horak</button>
-    <nav class="klein"><button type="button" data-ebene="alle">Arbeiten</button><button type="button" data-ebene="ueber">Über</button><a href="#kontakt">Kontakt</a></nav>
-  </div>
-  <p class="name-satz platzhalter" hidden>Platzhalter: ein Satz über Philipp — z. B. wen und was er fotografiert. Erscheint beim Klick auf den Namen.</p>
+  <button class="name stark" type="button" title="Nach oben"><span>Philipp</span> <span>Horak</span></button>
+  <nav class="klein"><button type="button" data-ebene="alle">Arbeiten</button><button type="button" data-ebene="ueber">Über</button><a href="#kontakt">Kontakt</a></nav>
 </header>
-
-<section class="held">
-  <figure id="held-bild"></figure>
-  <div class="held-text">
-    <p class="klein" id="held-titel"></p>
-    <p class="held-satz platzhalter">Fotografiert für … — ein Satz, schreibt Philipp.</p>
-  </div>
-</section>
 
 <main class="raster" id="arbeiten"></main>
 
@@ -226,18 +214,25 @@
 <script src="projekt-ansicht.js"></script>
 <script src="bewegung.js"></script>
 <script>
-  // ---------- Großes Bild oben: die neueste Serie ----------
-  const auf = AUSWAHL[0];
-  document.getElementById('held-bild').innerHTML = `<img src="${auf.big}" alt="${auf.t}" style="aspect-ratio:${auf.r};--r:${auf.r}">`;
-  document.getElementById('held-bild').onclick = () => oeffneProjekt(auf);
-  document.getElementById('held-titel').textContent = `${auf.t} · ${auf.jahr}`;
+  // ---------- Name: so groß, dass er die ganze Breite füllt (je Schrift anders breit) ----------
+  const kopf = document.querySelector('.kopf'), nameEl = document.querySelector('.name');
+  function nameEinpassen() {
+    nameEl.style.setProperty('--name-gr', '100px');
+    const platz = kopf.clientWidth - 2 * parseFloat(getComputedStyle(kopf).paddingLeft);
+    nameEl.style.setProperty('--name-gr', (100 * platz / nameEl.offsetWidth).toFixed(1) + 'px');
+    document.documentElement.style.setProperty('--kopf-h', kopf.offsetHeight + 'px');
+  }
+  nameEinpassen();
+  // erst wenn die gewählte Schrift wirklich da ist, stimmt die Breite (vorher misst man die Ersatzschrift)
+  document.fonts.load(`${SCHRIFT.stark} 100px "${SCHRIFT.name}"`).then(nameEinpassen);
+  document.fonts.addEventListener('loadingdone', nameEinpassen);
+  addEventListener('load', nameEinpassen);
+  addEventListener('resize', nameEinpassen);
+  nameEl.onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
 
-  // ---------- Name: beim Klick erscheint ein kurzer Satz ----------
-  const nameKnopf = document.querySelector('.name'), nameSatz = document.querySelector('.name-satz');
-  nameKnopf.onclick = () => { nameSatz.hidden = !nameSatz.hidden; nameKnopf.setAttribute('aria-expanded', String(!nameSatz.hidden)); };
-
-  // ---------- Versetzte Anordnung der nächsten 17 Serien ----------
-  // [Serie, Startspalte, Breite (von 12), Versatz nach unten in px, Breite am Handy]
+  // ---------- Versetzte Anordnung der neuesten 17 Serien (kein Einzelbild mehr davor) ----------
+  // Die Plätze werden der Reihe nach mit AUSWAHL[0], [1], … gefüllt — neueste zuerst.
+  // [Platz, Startspalte, Breite (von 12), Versatz nach unten in px, Breite am Handy]
   const PLAN = [
     [ 1,  2, 5,   0, '86%'], [ 2,  8, 4, 150, '66%'],
     [ 3,  1, 3,  40, '58%'], [ 4,  5, 4,   0, '80%'], [ 5, 10, 3, 200, '62%'],
@@ -249,7 +244,7 @@
   ];
   const raster = document.getElementById('arbeiten');
   PLAN.forEach(([i, c, s, o, mw], n) => {
-    const p = AUSWAHL[i]; if (!p) return;
+    const p = AUSWAHL[n]; if (!p) return;
     const fig = document.createElement('figure');
     fig.className = 'bild'; fig.tabIndex = 0;
     fig.style.cssText = `--c:${c};--s:${s};--o:${o};--mw:${mw}`;
@@ -365,9 +360,12 @@
     vorschau.style.transform = `translate(${x}px, ${Math.max(10, y)}px)`;
   });
 
-  // ---------- Leiste nur für den Entwurf: Schrift umschalten ----------
+  // ---------- Leiste nur für den Entwurf: Schrift und Kopf-Variante umschalten ----------
+  const adresse = (schrift, kopf) => `?schrift=${schrift}${kopf === 'frei' ? '&kopf=frei' : ''}`;
   document.getElementById('entwurf-leiste').innerHTML = `<a href="index.html">← Übersicht</a>` +
-    Object.entries(SCHRIFTEN).map(([nr, s]) => `<a href="?schrift=${nr}" title="${s.name} — ${s.titel}" ${nr === SCHRIFT_NR ? 'aria-current="true"' : ''}>Schrift ${nr}</a>`).join('');
+    Object.entries(SCHRIFTEN).map(([nr, s]) => `<a href="${adresse(nr, KOPF)}" title="${s.name} — ${s.titel}" ${nr === SCHRIFT_NR ? 'aria-current="true"' : ''}>Schrift ${nr}</a>`).join('') +
+    `<span class="trenner"></span>` +
+    [['leiste', 'Kopf mit Streifen'], ['frei', 'Kopf frei']].map(([k, t]) => `<a href="${adresse(SCHRIFT_NR, k)}" ${k === KOPF ? 'aria-current="true"' : ''}>${t}</a>`).join('');
 </script>
 </body>
 </html>
