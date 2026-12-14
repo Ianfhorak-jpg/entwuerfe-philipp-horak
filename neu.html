@@ -24,8 +24,6 @@
   wurzel.setProperty('--stark', SCHRIFT.stark);
   wurzel.setProperty('--breite', SCHRIFT.breite);
   wurzel.setProperty('--lauf', SCHRIFT.lauf);
-  const KOPF = new URLSearchParams(location.search).get('kopf') === 'frei' ? 'frei' : 'leiste';
-  if (KOPF === 'frei') document.documentElement.classList.add('kopf-frei');
 </script>
 <style>
   :root {
@@ -43,18 +41,16 @@
   .klein { font-size: 12px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; }
   .stark { font-weight: var(--stark); font-stretch: var(--breite); letter-spacing: var(--lauf); }
 
-  /* ---------- Kopf: Name riesig, mittig, bleibt beim Scrollen stehen (wie supersusi.com) ----------
-     Zwei Varianten (Umschalter unten links, ?kopf=leiste|frei):
-     leiste = cremefarbener Streifen, Fotos laufen darunter durch → Name immer lesbar.
-     frei   = kein Streifen, mix-blend-mode: difference → Name auf Creme dunkel, über Fotos invertiert. */
+  /* ---------- Kopf: nur der Name schwebt, riesig und mittig, ohne Balken (wie supersusi.com) ----------
+     mix-blend-mode: difference → weißer Name wirkt auf Creme fast schwarz und über Fotos hell.
+     Menü klein in den beiden oberen Ecken, über dem Namen. */
   .kopf { position: fixed; top: 0; left: 0; right: 0; z-index: 30; pointer-events: none; text-align: center;
-          padding: clamp(8px, 1.1vw, 16px) var(--rand) clamp(10px, 1.2vw, 16px); background: var(--grund); color: var(--tinte); }
-  .kopf-frei .kopf { background: none; color: #fff; mix-blend-mode: difference; }
-  .name { display: inline-block; pointer-events: auto; font-size: var(--name-gr, 10vw); line-height: .84; text-transform: uppercase; white-space: nowrap; }
-  .name span { display: inline; }
-  .kopf nav { display: flex; justify-content: center; gap: clamp(18px, 2.6vw, 36px); margin-top: clamp(8px, 1vw, 14px); }
+          padding: clamp(12px, 1.4vw, 20px) var(--rand) 0; color: #fff; mix-blend-mode: difference; }
+  .kopf nav { display: flex; justify-content: space-between; margin-bottom: clamp(6px, .8vw, 12px); }
+  .kopf nav div { display: flex; gap: clamp(18px, 2.4vw, 34px); }
   .kopf nav a, .kopf nav button { pointer-events: auto; text-decoration: none; cursor: pointer; }
   .kopf nav a:hover, .kopf nav button:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .name { display: inline-block; pointer-events: auto; font-size: var(--name-gr, 10vw); line-height: .84; text-transform: uppercase; white-space: nowrap; }
   #kontakt, #kunden { scroll-margin-top: var(--kopf-h, 180px); }
 
   /* ---------- Freie, versetzte Anordnung (wie A), Bilder kleiner, mehr Luft ---------- */
@@ -154,8 +150,6 @@
                     background: #2B211C; color: #ECE8DF; font: 500 12px/1 -apple-system, system-ui, sans-serif; box-shadow: 0 4px 18px rgba(0,0,0,.25); }
   .entwurf-leiste a { text-decoration: none; padding: 7px 10px; border-radius: 99px; }
   .entwurf-leiste a[aria-current] { background: #ECE8DF; color: #2B211C; }
-  .entwurf-leiste .trenner { width: 1px; height: 18px; background: rgba(236,232,223,.35); margin: 0 4px; }
-  @media (max-width: 760px) { .entwurf-leiste { flex-wrap: wrap; right: 14px; border-radius: 18px; } }
 
   /* ---------- Handy: Bilder mittig untereinander ---------- */
   @media (max-width: 760px) {
@@ -177,8 +171,8 @@
 <body>
 
 <header class="kopf" id="oben">
+  <nav class="klein"><div><button type="button" data-ebene="alle">Arbeiten</button></div><div><button type="button" data-ebene="ueber">Über</button><a href="#kontakt">Kontakt</a></div></nav>
   <button class="name stark" type="button" title="Nach oben"><span>Philipp</span> <span>Horak</span></button>
-  <nav class="klein"><button type="button" data-ebene="alle">Arbeiten</button><button type="button" data-ebene="ueber">Über</button><a href="#kontakt">Kontakt</a></nav>
 </header>
 
 <main class="raster" id="arbeiten"></main>
@@ -360,12 +354,9 @@
     vorschau.style.transform = `translate(${x}px, ${Math.max(10, y)}px)`;
   });
 
-  // ---------- Leiste nur für den Entwurf: Schrift und Kopf-Variante umschalten ----------
-  const adresse = (schrift, kopf) => `?schrift=${schrift}${kopf === 'frei' ? '&kopf=frei' : ''}`;
+  // ---------- Leiste nur für den Entwurf: Schrift umschalten ----------
   document.getElementById('entwurf-leiste').innerHTML = `<a href="index.html">← Übersicht</a>` +
-    Object.entries(SCHRIFTEN).map(([nr, s]) => `<a href="${adresse(nr, KOPF)}" title="${s.name} — ${s.titel}" ${nr === SCHRIFT_NR ? 'aria-current="true"' : ''}>Schrift ${nr}</a>`).join('') +
-    `<span class="trenner"></span>` +
-    [['leiste', 'Kopf mit Streifen'], ['frei', 'Kopf frei']].map(([k, t]) => `<a href="${adresse(SCHRIFT_NR, k)}" ${k === KOPF ? 'aria-current="true"' : ''}>${t}</a>`).join('');
+    Object.entries(SCHRIFTEN).map(([nr, s]) => `<a href="?schrift=${nr}" title="${s.name} — ${s.titel}" ${nr === SCHRIFT_NR ? 'aria-current="true"' : ''}>Schrift ${nr}</a>`).join('');
 </script>
 </body>
 </html>
