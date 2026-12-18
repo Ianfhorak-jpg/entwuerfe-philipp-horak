@@ -8,29 +8,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>
-  // Vier Schriften zum Vergleichen (alle Sans Serif, alle kostenlos) — Auswahl über ?schrift=1|2|3|4.
-  // Nr. 4 (Hanken Grotesk) ist die dünne: Name in Gewicht 200 (Ian, 18.12.: „nicht so bold, eher dünn“).
+  // Drei Schriften zum Vergleichen (alle Sans Serif, alle kostenlos) — Auswahl über ?schrift=1|2|3.
   // Seine jetzige Schrift „ABC Favorit" (Dinamo) ist kostenpflichtig und darf von hier aus nicht geladen werden;
   // Nr. 1 ist die nächstliegende freie Alternative.
   const SCHRIFTEN = {
-    1: { name: 'Familjen Grotesk', titel: 'Nah an seiner jetzigen (Favorit)', css: 'Familjen+Grotesk:wght@400;500;600;700', stark: 600, duenn: 400, breite: '100%', lauf: '-.015em' },
-    2: { name: 'Archivo', titel: 'Breit & kräftig', css: 'Archivo:wdth,wght@100..125,300..700', stark: 620, duenn: 300, breite: '115%', lauf: '-.02em' },
-    4: { name: 'Hanken Grotesk', titel: 'Dünn & leicht', css: 'Hanken+Grotesk:wght@200;300;400;500;600', stark: 500, duenn: 200, breite: '100%', lauf: '-.01em' },
-    3: { name: 'Schibsted Grotesk', titel: 'Ruhig & klar', css: 'Schibsted+Grotesk:wght@400;500;600;700', stark: 600, duenn: 400, breite: '100%', lauf: '-.025em' },
+    1: { name: 'Familjen Grotesk', titel: 'Nah an seiner jetzigen (Favorit)', css: 'Familjen+Grotesk:wght@400;500;600;700', stark: 600, breite: '100%', lauf: '-.015em' },
+    2: { name: 'Archivo', titel: 'Breit & kräftig', css: 'Archivo:wdth,wght@100..125,400..700', stark: 620, breite: '115%', lauf: '-.02em' },
+    3: { name: 'Schibsted Grotesk', titel: 'Ruhig & klar', css: 'Schibsted+Grotesk:wght@400;500;600;700', stark: 600, breite: '100%', lauf: '-.025em' },
   };
-  const SCHRIFT_NR = SCHRIFTEN[new URLSearchParams(location.search).get('schrift')] ? new URLSearchParams(location.search).get('schrift') : '4';
+  const SCHRIFT_NR = SCHRIFTEN[new URLSearchParams(location.search).get('schrift')] ? new URLSearchParams(location.search).get('schrift') : '1';
   const SCHRIFT = SCHRIFTEN[SCHRIFT_NR];
   document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `https://fonts.googleapis.com/css2?family=${SCHRIFT.css}&display=swap` }));
   const wurzel = document.documentElement.style;
   wurzel.setProperty('--schrift', `"${SCHRIFT.name}", system-ui, sans-serif`);
   wurzel.setProperty('--stark', SCHRIFT.stark);
-  wurzel.setProperty('--duenn', SCHRIFT.duenn);
   wurzel.setProperty('--breite', SCHRIFT.breite);
   wurzel.setProperty('--lauf', SCHRIFT.lauf);
-  // Farbe des Namens: ?farbe=neon (Neongrün, Standard) oder ?farbe=grau
-  const FARBEN = { neon: ['Neongrün', '#39FF14'], grau: ['Grau', '#8E8B85'] };
-  const FARBE = FARBEN[new URLSearchParams(location.search).get('farbe')] ? new URLSearchParams(location.search).get('farbe') : 'neon';
-  wurzel.setProperty('--name-farbe', FARBEN[FARBE][1]);
 </script>
 <style>
   :root {
@@ -40,7 +33,6 @@
     --linie: rgba(43,33,28,.16);
     --rand: clamp(18px, 4vw, 56px);
     --abstand: clamp(16px, 2.4vw, 34px);
-    --neon: #39FF14;       /* Neongrün für den Namen */
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: var(--grund); color: var(--tinte); font-family: var(--schrift); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
@@ -50,10 +42,10 @@
   .stark { font-weight: var(--stark); font-stretch: var(--breite); letter-spacing: var(--lauf); }
 
   /* ---------- Kopf: nur der Name schwebt, riesig und mittig, ohne Balken (wie supersusi.com) ----------
-     Name in Neongrün (Ian, 18.12.), Menü klein und dunkel in den beiden oberen Ecken, über dem Namen. */
+     mix-blend-mode: difference → weißer Name wirkt auf Creme fast schwarz und über Fotos hell.
+     Menü klein in den beiden oberen Ecken, über dem Namen. */
   .kopf { position: fixed; top: 0; left: 0; right: 0; z-index: 30; pointer-events: none; text-align: center;
-          padding: clamp(12px, 1.4vw, 20px) var(--rand) 0; color: var(--tinte); }
-  .name { color: var(--name-farbe, var(--neon)); font-weight: var(--duenn); }   /* dünner als die übrigen Überschriften (Ian, 18.12.) */
+          padding: clamp(12px, 1.4vw, 20px) var(--rand) 0; color: #fff; mix-blend-mode: difference; }
   .kopf nav { display: flex; justify-content: space-between; margin-bottom: clamp(6px, .8vw, 12px); }
   .kopf nav div { display: flex; gap: clamp(18px, 2.4vw, 34px); }
   .kopf nav a, .kopf nav button { pointer-events: auto; text-decoration: none; cursor: pointer; }
@@ -158,9 +150,6 @@
                     background: #2B211C; color: #ECE8DF; font: 500 12px/1 -apple-system, system-ui, sans-serif; box-shadow: 0 4px 18px rgba(0,0,0,.25); }
   .entwurf-leiste a { text-decoration: none; padding: 7px 10px; border-radius: 99px; }
   .entwurf-leiste a[aria-current] { background: #ECE8DF; color: #2B211C; }
-  .entwurf-leiste .trenner { width: 1px; height: 18px; background: rgba(236,232,223,.35); margin: 0 4px; }
-  .entwurf-leiste .punkt { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
-  @media (max-width: 760px) { .entwurf-leiste { flex-wrap: wrap; right: 14px; border-radius: 18px; } }
 
   /* ---------- Handy: Bilder mittig untereinander ---------- */
   @media (max-width: 760px) {
@@ -229,7 +218,7 @@
   }
   nameEinpassen();
   // erst wenn die gewählte Schrift wirklich da ist, stimmt die Breite (vorher misst man die Ersatzschrift)
-  document.fonts.load(`${SCHRIFT.duenn} 100px "${SCHRIFT.name}"`).then(nameEinpassen);
+  document.fonts.load(`${SCHRIFT.stark} 100px "${SCHRIFT.name}"`).then(nameEinpassen);
   document.fonts.addEventListener('loadingdone', nameEinpassen);
   addEventListener('load', nameEinpassen);
   addEventListener('resize', nameEinpassen);
@@ -365,12 +354,9 @@
     vorschau.style.transform = `translate(${x}px, ${Math.max(10, y)}px)`;
   });
 
-  // ---------- Leiste nur für den Entwurf: Schrift und Farbe des Namens umschalten ----------
-  const adresse = (schrift, farbe) => `?schrift=${schrift}${farbe === 'neon' ? '' : '&farbe=' + farbe}`;
+  // ---------- Leiste nur für den Entwurf: Schrift umschalten ----------
   document.getElementById('entwurf-leiste').innerHTML = `<a href="index.html">← Übersicht</a>` +
-    ['4', '1', '2', '3'].map(nr => `<a href="${adresse(nr, FARBE)}" title="${SCHRIFTEN[nr].name} — ${SCHRIFTEN[nr].titel}" ${nr === SCHRIFT_NR ? 'aria-current="true"' : ''}>Schrift ${nr}</a>`).join('') +
-    `<span class="trenner"></span>` +
-    Object.entries(FARBEN).map(([k, [t, f]]) => `<a href="${adresse(SCHRIFT_NR, k)}" ${k === FARBE ? 'aria-current="true"' : ''}><i class="punkt" style="background:${f}"></i>${t}</a>`).join('');
+    Object.entries(SCHRIFTEN).map(([nr, s]) => `<a href="?schrift=${nr}" title="${s.name} — ${s.titel}" ${nr === SCHRIFT_NR ? 'aria-current="true"' : ''}>Schrift ${nr}</a>`).join('');
 </script>
 </body>
 </html>
