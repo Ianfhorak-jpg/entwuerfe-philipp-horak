@@ -25,7 +25,7 @@
   wurzel.setProperty('--breite', SCHRIFT.breite);
   wurzel.setProperty('--lauf', SCHRIFT.lauf);
   // Farbe des Namens: weiß (Standard, wie supersusi.com) oder ?farbe=schwarz (Umkehr-Effekt: auf Creme schwarz, über Fotos hell)
-  const FARBE = new URLSearchParams(location.search).get('farbe') === 'schwarz' ? 'schwarz' : 'weiss';
+  const FARBE = new URLSearchParams(location.search).get('farbe') === 'weiss' ? 'weiss' : 'schwarz';   // Standard Schwarz (Ian+Papa, 18.12.)
   document.documentElement.classList.add('name-' + FARBE);
   // Hintergrund (Ian, 18.12.): Graublau-Töne, Petrol, Creme — ?grund=grau1|grau2|grau3|blau1|petrol|creme
   const GRUENDE = {
@@ -37,7 +37,7 @@
     petrol: { name: 'Petrol', grund: '#1F4E5A', tinte: '#EEF3F2', leise: '#A6C1C4', bildgrund: '#2A5B67', dunkel: true },
     creme:  { name: 'Creme',  grund: '#ECE8DF', tinte: '#2B211C', leise: '#7A6F66', bildgrund: '#DCD7CC' },
   };
-  const GRUND_NR = GRUENDE[new URLSearchParams(location.search).get('grund')] ? new URLSearchParams(location.search).get('grund') : 'grau1';
+  const GRUND_NR = GRUENDE[new URLSearchParams(location.search).get('grund')] ? new URLSearchParams(location.search).get('grund') : 'grau2';   // Standard Graublau 2 (Ian+Papa, 18.12.)
   const GRUND = GRUENDE[GRUND_NR];
   wurzel.setProperty('--grund', GRUND.grund);
   wurzel.setProperty('--tinte', GRUND.tinte);
@@ -68,7 +68,7 @@
           padding: clamp(12px, 1.4vw, 20px) var(--rand) 0; color: #fff; mix-blend-mode: difference; }
   .name-weiss .kopf { mix-blend-mode: normal; color: var(--tinte); }   /* Menü dunkel, nur der Name weiß */
   .name-weiss .name { color: #fff; }
-  .kopf nav { display: flex; justify-content: space-between; margin-bottom: clamp(6px, .8vw, 12px); }
+  .kopf nav { position: relative; z-index: 1; display: flex; justify-content: space-between; margin-bottom: clamp(6px, .8vw, 12px); }   /* über dem Namen: dessen riesige Buchstaben ragen sonst über das Menü und schlucken die Klicks */
   .kopf nav div { display: flex; gap: clamp(18px, 2.4vw, 34px); }
   .kopf nav a, .kopf nav button { pointer-events: auto; text-decoration: none; cursor: pointer; }
   .kopf nav a:hover, .kopf nav button:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -249,8 +249,8 @@
   addEventListener('resize', nameEinpassen);
   nameEl.onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
 
-  // ---------- Versetzte Anordnung der neuesten 17 Serien (kein Einzelbild mehr davor) ----------
-  // Die Plätze werden der Reihe nach mit AUSWAHL[0], [1], … gefüllt — neueste zuerst.
+  // ---------- Versetzte Anordnung der neuesten 31 Serien (Ian+Papa, 18.12.: „ein paar mehr“) ----------
+  // Die Plätze werden der Reihe nach mit ALLE[0], [1], … gefüllt — streng nach Datum, neueste zuerst.
   // [Platz, Startspalte, Breite (von 12), Versatz nach unten in px, Breite am Handy]
   const PLAN = [
     [ 1,  2, 5,   0, '86%'], [ 2,  8, 4, 150, '66%'],
@@ -260,10 +260,16 @@
     [11,  2, 5,   0, '84%'], [12,  8, 4, 170, '70%'],
     [13,  4, 3,   0, '60%'], [14,  8, 5,  40, '86%'],
     [15,  1, 4,   0, '72%'], [16,  6, 4, 110, '78%'], [17, 11, 2,   0, '56%'],
+    [18,  2, 4,   0, '76%'], [19,  7, 5, 110, '86%'],
+    [20,  1, 3,  50, '58%'], [21,  5, 4,   0, '80%'], [22, 10, 3, 160, '64%'],
+    [23,  3, 5,   0, '86%'], [24,  9, 3,  80, '62%'],
+    [25,  1, 4,   0, '72%'], [26,  6, 3, 140, '60%'], [27, 10, 3,  20, '66%'],
+    [28,  2, 4,  60, '78%'], [29,  8, 4,   0, '74%'],
+    [30,  4, 5,   0, '86%'], [31, 10, 2, 120, '56%'],
   ];
   const raster = document.getElementById('arbeiten');
   PLAN.forEach(([i, c, s, o, mw], n) => {
-    const p = AUSWAHL[n]; if (!p) return;
+    const p = ALLE[n]; if (!p) return;
     const fig = document.createElement('figure');
     fig.className = 'bild'; fig.tabIndex = 0;
     fig.style.cssText = `--c:${c};--s:${s};--o:${o};--mw:${mw}`;
@@ -380,7 +386,7 @@
   });
 
   // ---------- Leiste nur für den Entwurf: Schrift, Farbe des Namens und Hintergrund umschalten ----------
-  const adresse = (schrift, farbe, grund) => `?schrift=${schrift}${farbe === 'schwarz' ? '&farbe=schwarz' : ''}${grund === 'grau1' ? '' : '&grund=' + grund}`;
+  const adresse = (schrift, farbe, grund) => `?schrift=${schrift}${farbe === 'weiss' ? '&farbe=weiss' : ''}${grund === 'grau2' ? '' : '&grund=' + grund}`;
   document.getElementById('entwurf-leiste').innerHTML = `<a href="index.html">← Übersicht</a>` +
     Object.entries(SCHRIFTEN).map(([nr, s]) => `<a href="${adresse(nr, FARBE, GRUND_NR)}" title="${s.name} — ${s.titel}" ${nr === SCHRIFT_NR ? 'aria-current="true"' : ''}>Schrift ${nr}</a>`).join('') +
     `<span class="trenner"></span>` +
