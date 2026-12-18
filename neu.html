@@ -33,6 +33,7 @@
     --linie: rgba(43,33,28,.16);
     --rand: clamp(18px, 4vw, 56px);
     --abstand: clamp(16px, 2.4vw, 34px);
+    --neon: #39FF14;       /* Neongrün für den Namen */
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: var(--grund); color: var(--tinte); font-family: var(--schrift); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
@@ -42,10 +43,10 @@
   .stark { font-weight: var(--stark); font-stretch: var(--breite); letter-spacing: var(--lauf); }
 
   /* ---------- Kopf: nur der Name schwebt, riesig und mittig, ohne Balken (wie supersusi.com) ----------
-     mix-blend-mode: difference → weißer Name wirkt auf Creme fast schwarz und über Fotos hell.
-     Menü klein in den beiden oberen Ecken, über dem Namen. */
+     Name in Neongrün (Ian, 18.12.), Menü klein und dunkel in den beiden oberen Ecken, über dem Namen. */
   .kopf { position: fixed; top: 0; left: 0; right: 0; z-index: 30; pointer-events: none; text-align: center;
-          padding: clamp(12px, 1.4vw, 20px) var(--rand) 0; color: #fff; mix-blend-mode: difference; }
+          padding: clamp(12px, 1.4vw, 20px) var(--rand) 0; color: var(--tinte); }
+  .name { color: var(--neon); }
   .kopf nav { display: flex; justify-content: space-between; margin-bottom: clamp(6px, .8vw, 12px); }
   .kopf nav div { display: flex; gap: clamp(18px, 2.4vw, 34px); }
   .kopf nav a, .kopf nav button { pointer-events: auto; text-decoration: none; cursor: pointer; }
