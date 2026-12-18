@@ -27,6 +27,21 @@
   // Farbe des Namens: weiß (Standard, wie supersusi.com) oder ?farbe=schwarz (Umkehr-Effekt: auf Creme schwarz, über Fotos hell)
   const FARBE = new URLSearchParams(location.search).get('farbe') === 'schwarz' ? 'schwarz' : 'weiss';
   document.documentElement.classList.add('name-' + FARBE);
+  // Hintergrund (Ian, 18.12.): drei helle Blautöne und Petrol, Creme zum Vergleich — ?grund=blau1|blau2|blau3|petrol|creme
+  const GRUENDE = {
+    blau1:  { name: 'Blau 1', grund: '#DDE7EF', tinte: '#1E2A33', leise: '#5F6E79', bildgrund: '#C9D5DF' },
+    blau2:  { name: 'Blau 2', grund: '#C8DAEA', tinte: '#1B2833', leise: '#566877', bildgrund: '#B5C8D9' },
+    blau3:  { name: 'Blau 3', grund: '#AFC8DE', tinte: '#16232E', leise: '#4C5F70', bildgrund: '#9DB6CC' },
+    petrol: { name: 'Petrol', grund: '#1F4E5A', tinte: '#EEF3F2', leise: '#A6C1C4', bildgrund: '#2A5B67', dunkel: true },
+    creme:  { name: 'Creme',  grund: '#ECE8DF', tinte: '#2B211C', leise: '#7A6F66', bildgrund: '#DCD7CC' },
+  };
+  const GRUND_NR = GRUENDE[new URLSearchParams(location.search).get('grund')] ? new URLSearchParams(location.search).get('grund') : 'blau1';
+  const GRUND = GRUENDE[GRUND_NR];
+  wurzel.setProperty('--grund', GRUND.grund);
+  wurzel.setProperty('--tinte', GRUND.tinte);
+  wurzel.setProperty('--leise', GRUND.leise);
+  wurzel.setProperty('--bildgrund', GRUND.bildgrund);
+  if (GRUND.dunkel) wurzel.setProperty('--linie', 'rgba(255,255,255,.2)');
 </script>
 <style>
   :root {
@@ -62,7 +77,7 @@
   .raster { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--abstand); row-gap: clamp(50px, 5.5vw, 96px);
             padding: calc(var(--kopf-h, 180px) + clamp(40px, 5vw, 80px)) var(--rand) 0; align-items: start; }
   .bild { grid-column: var(--c) / span var(--s); margin-top: calc(var(--o, 0) * 1px); cursor: zoom-in; }
-  .bild img { display: block; width: min(100%, calc(76vh * var(--r, 1))); height: auto; background: #dcd7cc; }
+  .bild img { display: block; width: min(100%, calc(76vh * var(--r, 1))); height: auto; background: var(--bildgrund, #dcd7cc); }
   .bild figcaption { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; opacity: 0; transform: translateY(-4px); transition: opacity .35s, transform .35s; }
   .bild figcaption i { font-style: normal; color: var(--leise); }
   .bild:hover figcaption, .bild:focus figcaption { opacity: 1; transform: none; }
@@ -103,14 +118,14 @@
   .alle-spalte { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(26px, 3vw, 44px); }
   .alle-spalte:nth-child(even) { margin-top: clamp(30px, 5vw, 80px); }
   .kachel { cursor: zoom-in; }
-  .kachel img { width: 100%; height: auto; display: block; background: #dcd7cc; }
+  .kachel img { width: 100%; height: auto; display: block; background: var(--bildgrund, #dcd7cc); }
   .kachel figcaption { display: flex; gap: 10px; margin-top: 8px; }
   .kachel figcaption span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .kachel figcaption i { font-style: normal; color: var(--leise); margin-left: auto; }
 
   .alle-liste { list-style: none; max-width: 1100px; margin: 0 auto; }
   .alle-liste a { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: baseline; padding: 13px 0; border-bottom: 1px solid var(--linie); text-decoration: none; transition: padding .3s, color .3s; }
-  .alle-liste a:hover { padding-left: 14px; color: #8A3B24; }
+  .alle-liste a:hover { padding-left: 14px; color: var(--leise); }
   .alle-liste .l-t { font-size: clamp(18px, 2vw, 28px); line-height: 1.15; }
   .alle-liste .l-j { color: var(--leise); }
   .vorschau { position: fixed; left: 0; top: 0; z-index: 45; width: 280px; pointer-events: none; opacity: 0; transition: opacity .2s; }
@@ -156,6 +171,8 @@
   .entwurf-leiste a { text-decoration: none; padding: 7px 10px; border-radius: 99px; }
   .entwurf-leiste a[aria-current] { background: #ECE8DF; color: #2B211C; }
   .entwurf-leiste .trenner { width: 1px; height: 18px; background: rgba(236,232,223,.35); margin: 0 4px; }
+  .entwurf-leiste .punkt { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; box-shadow: 0 0 0 1px rgba(236,232,223,.5); }
+  @media (max-width: 900px) { .entwurf-leiste { flex-wrap: wrap; right: 14px; border-radius: 18px; } }
 
   /* ---------- Handy: Bilder mittig untereinander ---------- */
   @media (max-width: 760px) {
@@ -360,12 +377,14 @@
     vorschau.style.transform = `translate(${x}px, ${Math.max(10, y)}px)`;
   });
 
-  // ---------- Leiste nur für den Entwurf: Schrift und Farbe des Namens umschalten ----------
-  const adresse = (schrift, farbe) => `?schrift=${schrift}${farbe === 'schwarz' ? '&farbe=schwarz' : ''}`;
+  // ---------- Leiste nur für den Entwurf: Schrift, Farbe des Namens und Hintergrund umschalten ----------
+  const adresse = (schrift, farbe, grund) => `?schrift=${schrift}${farbe === 'schwarz' ? '&farbe=schwarz' : ''}${grund === 'blau1' ? '' : '&grund=' + grund}`;
   document.getElementById('entwurf-leiste').innerHTML = `<a href="index.html">← Übersicht</a>` +
-    Object.entries(SCHRIFTEN).map(([nr, s]) => `<a href="${adresse(nr, FARBE)}" title="${s.name} — ${s.titel}" ${nr === SCHRIFT_NR ? 'aria-current="true"' : ''}>Schrift ${nr}</a>`).join('') +
+    Object.entries(SCHRIFTEN).map(([nr, s]) => `<a href="${adresse(nr, FARBE, GRUND_NR)}" title="${s.name} — ${s.titel}" ${nr === SCHRIFT_NR ? 'aria-current="true"' : ''}>Schrift ${nr}</a>`).join('') +
     `<span class="trenner"></span>` +
-    [['weiss', 'Weiß'], ['schwarz', 'Schwarz']].map(([k, t]) => `<a href="${adresse(SCHRIFT_NR, k)}" ${k === FARBE ? 'aria-current="true"' : ''}>${t}</a>`).join('');
+    [['weiss', 'Weiß'], ['schwarz', 'Schwarz']].map(([k, t]) => `<a href="${adresse(SCHRIFT_NR, k, GRUND_NR)}" ${k === FARBE ? 'aria-current="true"' : ''}>${t}</a>`).join('') +
+    `<span class="trenner"></span>` +
+    Object.entries(GRUENDE).map(([k, g]) => `<a href="${adresse(SCHRIFT_NR, FARBE, k)}" ${k === GRUND_NR ? 'aria-current="true"' : ''}><i class="punkt" style="background:${g.grund}"></i>${g.name}</a>`).join('');
 </script>
 </body>
 </html>
