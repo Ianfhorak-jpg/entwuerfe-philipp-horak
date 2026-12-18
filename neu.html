@@ -24,6 +24,9 @@
   wurzel.setProperty('--stark', SCHRIFT.stark);
   wurzel.setProperty('--breite', SCHRIFT.breite);
   wurzel.setProperty('--lauf', SCHRIFT.lauf);
+  // Farbe des Namens: weiß (Standard, wie supersusi.com) oder ?farbe=schwarz (Umkehr-Effekt: auf Creme schwarz, über Fotos hell)
+  const FARBE = new URLSearchParams(location.search).get('farbe') === 'schwarz' ? 'schwarz' : 'weiss';
+  document.documentElement.classList.add('name-' + FARBE);
 </script>
 <style>
   :root {
@@ -46,6 +49,8 @@
      Menü klein in den beiden oberen Ecken, über dem Namen. */
   .kopf { position: fixed; top: 0; left: 0; right: 0; z-index: 30; pointer-events: none; text-align: center;
           padding: clamp(12px, 1.4vw, 20px) var(--rand) 0; color: #fff; mix-blend-mode: difference; }
+  .name-weiss .kopf { mix-blend-mode: normal; color: var(--tinte); }   /* Menü dunkel, nur der Name weiß */
+  .name-weiss .name { color: #fff; }
   .kopf nav { display: flex; justify-content: space-between; margin-bottom: clamp(6px, .8vw, 12px); }
   .kopf nav div { display: flex; gap: clamp(18px, 2.4vw, 34px); }
   .kopf nav a, .kopf nav button { pointer-events: auto; text-decoration: none; cursor: pointer; }
@@ -150,6 +155,7 @@
                     background: #2B211C; color: #ECE8DF; font: 500 12px/1 -apple-system, system-ui, sans-serif; box-shadow: 0 4px 18px rgba(0,0,0,.25); }
   .entwurf-leiste a { text-decoration: none; padding: 7px 10px; border-radius: 99px; }
   .entwurf-leiste a[aria-current] { background: #ECE8DF; color: #2B211C; }
+  .entwurf-leiste .trenner { width: 1px; height: 18px; background: rgba(236,232,223,.35); margin: 0 4px; }
 
   /* ---------- Handy: Bilder mittig untereinander ---------- */
   @media (max-width: 760px) {
@@ -354,9 +360,12 @@
     vorschau.style.transform = `translate(${x}px, ${Math.max(10, y)}px)`;
   });
 
-  // ---------- Leiste nur für den Entwurf: Schrift umschalten ----------
+  // ---------- Leiste nur für den Entwurf: Schrift und Farbe des Namens umschalten ----------
+  const adresse = (schrift, farbe) => `?schrift=${schrift}${farbe === 'schwarz' ? '&farbe=schwarz' : ''}`;
   document.getElementById('entwurf-leiste').innerHTML = `<a href="index.html">← Übersicht</a>` +
-    Object.entries(SCHRIFTEN).map(([nr, s]) => `<a href="?schrift=${nr}" title="${s.name} — ${s.titel}" ${nr === SCHRIFT_NR ? 'aria-current="true"' : ''}>Schrift ${nr}</a>`).join('');
+    Object.entries(SCHRIFTEN).map(([nr, s]) => `<a href="${adresse(nr, FARBE)}" title="${s.name} — ${s.titel}" ${nr === SCHRIFT_NR ? 'aria-current="true"' : ''}>Schrift ${nr}</a>`).join('') +
+    `<span class="trenner"></span>` +
+    [['weiss', 'Weiß'], ['schwarz', 'Schwarz']].map(([k, t]) => `<a href="${adresse(SCHRIFT_NR, k)}" ${k === FARBE ? 'aria-current="true"' : ''}>${t}</a>`).join('');
 </script>
 </body>
 </html>
