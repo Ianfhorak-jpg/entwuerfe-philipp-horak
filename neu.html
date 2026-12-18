@@ -27,15 +27,17 @@
   // Farbe des Namens: weiß (Standard, wie supersusi.com) oder ?farbe=schwarz (Umkehr-Effekt: auf Creme schwarz, über Fotos hell)
   const FARBE = new URLSearchParams(location.search).get('farbe') === 'schwarz' ? 'schwarz' : 'weiss';
   document.documentElement.classList.add('name-' + FARBE);
-  // Hintergrund (Ian, 18.12.): drei helle Blautöne und Petrol, Creme zum Vergleich — ?grund=blau1|blau2|blau3|petrol|creme
+  // Hintergrund (Ian, 18.12.): Graublau-Töne, Petrol, Creme — ?grund=grau1|grau2|grau3|blau1|petrol|creme
   const GRUENDE = {
-    blau1:  { name: 'Blau 1', grund: '#DDE7EF', tinte: '#1E2A33', leise: '#5F6E79', bildgrund: '#C9D5DF' },
-    blau2:  { name: 'Blau 2', grund: '#C8DAEA', tinte: '#1B2833', leise: '#566877', bildgrund: '#B5C8D9' },
-    blau3:  { name: 'Blau 3', grund: '#AFC8DE', tinte: '#16232E', leise: '#4C5F70', bildgrund: '#9DB6CC' },
+    // Ian, 18.12.: Blau 1 gut, aber zu babyblau → drei gedämpfte Graublau-Töne (weniger Sättigung)
+    grau1:  { name: 'Graublau 1', grund: '#DCE2E7', tinte: '#1F262C', leise: '#646E77', bildgrund: '#CBD2D8' },
+    grau2:  { name: 'Graublau 2', grund: '#D3DBE1', tinte: '#1C242B', leise: '#5C6872', bildgrund: '#C1CAD1' },
+    grau3:  { name: 'Graublau 3', grund: '#CDD7DB', tinte: '#1A2427', leise: '#596A70', bildgrund: '#BBC6CB' },
+    blau1:  { name: 'Blau 1 (alt)', grund: '#DDE7EF', tinte: '#1E2A33', leise: '#5F6E79', bildgrund: '#C9D5DF' },
     petrol: { name: 'Petrol', grund: '#1F4E5A', tinte: '#EEF3F2', leise: '#A6C1C4', bildgrund: '#2A5B67', dunkel: true },
     creme:  { name: 'Creme',  grund: '#ECE8DF', tinte: '#2B211C', leise: '#7A6F66', bildgrund: '#DCD7CC' },
   };
-  const GRUND_NR = GRUENDE[new URLSearchParams(location.search).get('grund')] ? new URLSearchParams(location.search).get('grund') : 'blau1';
+  const GRUND_NR = GRUENDE[new URLSearchParams(location.search).get('grund')] ? new URLSearchParams(location.search).get('grund') : 'grau1';
   const GRUND = GRUENDE[GRUND_NR];
   wurzel.setProperty('--grund', GRUND.grund);
   wurzel.setProperty('--tinte', GRUND.tinte);
@@ -378,7 +380,7 @@
   });
 
   // ---------- Leiste nur für den Entwurf: Schrift, Farbe des Namens und Hintergrund umschalten ----------
-  const adresse = (schrift, farbe, grund) => `?schrift=${schrift}${farbe === 'schwarz' ? '&farbe=schwarz' : ''}${grund === 'blau1' ? '' : '&grund=' + grund}`;
+  const adresse = (schrift, farbe, grund) => `?schrift=${schrift}${farbe === 'schwarz' ? '&farbe=schwarz' : ''}${grund === 'grau1' ? '' : '&grund=' + grund}`;
   document.getElementById('entwurf-leiste').innerHTML = `<a href="index.html">← Übersicht</a>` +
     Object.entries(SCHRIFTEN).map(([nr, s]) => `<a href="${adresse(nr, FARBE, GRUND_NR)}" title="${s.name} — ${s.titel}" ${nr === SCHRIFT_NR ? 'aria-current="true"' : ''}>Schrift ${nr}</a>`).join('') +
     `<span class="trenner"></span>` +
